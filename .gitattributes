@@ -1,0 +1,12 @@
+# Normalise line endings in the repository to LF.
+#
+# The site is authored on Windows and built on Linux in GitHub Actions. Without this, every file
+# committed from Windows lands with CRLF and the first Linux commit rewrites all of them, which
+# turns an unrelated pull request into an eighty file diff.
+* text=auto eol=lf
+
+# Binary assets: never touched, never diffed as text.
+*.png binary
+*.woff2 binary
+*.ico binary
+*.pdf binary

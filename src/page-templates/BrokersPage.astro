@@ -1,0 +1,348 @@
+---
+/**
+ * Broker page: the business to business side of the site.
+ *
+ * The `access` section is the only path a broker who does not yet have an account can follow,
+ * because the site carries no form and no contact address. It has to stay explicit
+ * (docs/02-audience-and-funnels.md).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { content } from '../copy';
+import { APP_URL } from '../data/site';
+import { localizedPath } from '../i18n/config';
+import type { Lang } from '../i18n/config';
+import { ui } from '../i18n/ui';
+import { breadcrumbSchema, softwareApplicationSchema, webPageSchema } from '../data/schema';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = content(lang);
+const t = ui(lang);
+const p = c.brokers;
+
+const problemIcons = ['chat', 'document', 'people', 'chart'] as const;
+const portalIcons = ['chart', 'people', 'bell', 'upload'] as const;
+
+const schemas = [
+	webPageSchema(lang, 'brokers', p.meta.heading, p.meta.description),
+	breadcrumbSchema(lang, 'brokers', t.nav.home, t.nav.brokers),
+	softwareApplicationSchema(lang),
+];
+---
+
+<BaseLayout
+	lang={lang}
+	pageKey="brokers"
+	title={p.meta.title}
+	description={p.meta.description}
+	schemas={schemas}
+>
+	<section class="page-hero">
+		<div class="container page-hero__inner">
+			<div>
+				<span class="eyebrow">{p.hero.eyebrow}</span>
+				<h1>{p.hero.title}</h1>
+				<p class="lead">{p.hero.lead}</p>
+				<div class="btn-row page-hero__cta">
+					<a class="btn btn--primary" href={APP_URL} rel="noopener">{p.hero.ctaPrimary}</a>
+					<a class="btn btn--ghost" href={localizedPath(lang, 'pricing')}>
+						{p.hero.ctaSecondary}
+					</a>
+				</div>
+			</div>
+			<ul class="page-hero__trust">
+				{
+					p.hero.trust.map((item) => (
+						<li>
+							<Icon name="check" class="page-hero__icon" />
+							{item}
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------- Problem */}
+	<section class="section section--alt">
+		<div class="container">
+			<div class="section-head">
+				<span class="eyebrow">{p.problem.eyebrow}</span>
+				<h2>{p.problem.title}</h2>
+				<p class="lead">{p.problem.lead}</p>
+			</div>
+			<ul class="grid grid-4">
+				{
+					p.problem.items.map((item, i) => (
+						<li class="card card--flat">
+							<span class="card__icon">
+								<Icon name={problemIcons[i] ?? 'chat'} />
+							</span>
+							<h3>{item.title}</h3>
+							<p class="muted">{item.text}</p>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------ Economics */}
+	<section class="section">
+		<div class="container">
+			<div class="section-head">
+				<span class="eyebrow">{p.economics.eyebrow}</span>
+				<h2>{p.economics.title}</h2>
+				<p class="lead">{p.economics.lead}</p>
+			</div>
+
+			<div class="table-wrap">
+				<table>
+					<tbody>
+						{
+							p.economics.rows.map((row) => (
+								<tr>
+									<th scope="row">{row.label}</th>
+									<td class="econ__value tabular">{row.value}</td>
+									<td class="muted">{row.note}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+			<p class="small muted econ__footnote">{p.economics.footnote}</p>
+		</div>
+	</section>
+
+	{/* ----------------------------------------------------------- Delegation */}
+	<section class="section section--navy">
+		<div class="container">
+			<div class="section-head">
+				<span class="eyebrow">{p.delegation.eyebrow}</span>
+				<h2>{p.delegation.title}</h2>
+				<p class="lead">{p.delegation.lead}</p>
+			</div>
+			<ol class="grid grid-3">
+				{
+					p.delegation.steps.map((step) => (
+						<li class="deleg-step">
+							<span class="deleg-step__number" aria-hidden="true">
+								{step.number}
+							</span>
+							<h3>{step.title}</h3>
+							<p class="muted">{step.text}</p>
+						</li>
+					))
+				}
+			</ol>
+			<p class="deleg-note">{p.delegation.note}</p>
+		</div>
+	</section>
+
+	{/* --------------------------------------------------------------- Portal */}
+	<section class="section">
+		<div class="container">
+			<div class="section-head">
+				<span class="eyebrow">{p.portal.eyebrow}</span>
+				<h2>{p.portal.title}</h2>
+				<p class="lead">{p.portal.lead}</p>
+			</div>
+			<ul class="grid grid-2">
+				{
+					p.portal.items.map((item, i) => (
+						<li class="card card--flat">
+							<span class="card__icon">
+								<Icon name={portalIcons[i] ?? 'chart'} />
+							</span>
+							<h3>{item.title}</h3>
+							<p class="muted">{item.text}</p>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	{/* ----------------------------------------------------------- Boundaries */}
+	<section class="section section--alt">
+		<div class="container container-narrow">
+			<div class="section-head">
+				<h2>{p.boundaries.title}</h2>
+				<p class="lead">{p.boundaries.lead}</p>
+			</div>
+			<ul class="list-cross card">
+				{p.boundaries.items.map((item) => <li>{item}</li>)}
+			</ul>
+		</div>
+	</section>
+
+	{/* --------------------------------------------------------------- Access */}
+	<section class="section">
+		<div class="container container-narrow">
+			<div class="section-head">
+				<h2>{p.access.title}</h2>
+				<p class="lead">{p.access.lead}</p>
+			</div>
+			<ol class="access">
+				{
+					p.access.steps.map((step, i) => (
+						<li>
+							<span class="access__number" aria-hidden="true">
+								{i + 1}
+							</span>
+							<span>{step}</span>
+						</li>
+					))
+				}
+			</ol>
+			<p class="prose__meta access__note">{p.access.note}</p>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------ Final CTA */}
+	<section class="section section--navy">
+		<div class="container container-narrow text-center">
+			<h2>{p.finalCta.title}</h2>
+			<p class="lead">{p.finalCta.lead}</p>
+			<div class="btn-row final-row">
+				<a class="btn btn--on-navy" href={APP_URL} rel="noopener">{p.finalCta.primary}</a>
+				<a class="btn btn--on-navy-ghost" href={localizedPath(lang, 'pricing')}>
+					{p.finalCta.secondary}
+				</a>
+			</div>
+			<p class="small muted final-note">{t.footerDisclaimer}</p>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.page-hero {
+		padding-block: var(--cv-8);
+		background:
+			radial-gradient(50rem 26rem at 90% -20%, rgb(0 180 216 / 12%), transparent 60%),
+			var(--cv-bg);
+	}
+
+	.page-hero__inner {
+		display: grid;
+		gap: var(--cv-6);
+	}
+
+	.page-hero__inner > div > * + * {
+		margin-top: var(--cv-4);
+	}
+
+	.page-hero__cta {
+		margin-top: var(--cv-6);
+	}
+
+	.page-hero__trust {
+		display: flex;
+		flex-direction: column;
+		gap: var(--cv-3);
+		align-self: end;
+		font-size: var(--cv-text-sm);
+		color: var(--cv-text-muted);
+	}
+
+	.page-hero__trust li {
+		display: flex;
+		align-items: center;
+		gap: var(--cv-2);
+	}
+
+	.page-hero__icon {
+		width: 1rem;
+		height: 1rem;
+		color: var(--cv-success);
+	}
+
+	@media (width >= 62rem) {
+		.page-hero__inner {
+			grid-template-columns: 1.6fr 1fr;
+			gap: var(--cv-9);
+		}
+	}
+
+	.econ__value {
+		font-size: var(--cv-text-lg);
+		font-weight: 700;
+		white-space: nowrap;
+	}
+
+	.econ__footnote {
+		margin-top: var(--cv-4);
+	}
+
+	.deleg-step > * + * {
+		margin-top: var(--cv-3);
+	}
+
+	.deleg-step__number {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border: 2px solid var(--cv-accent);
+		border-radius: var(--cv-radius-pill);
+		color: #fff;
+		font-weight: 700;
+	}
+
+	.deleg-note {
+		max-width: 46rem;
+		margin-top: var(--cv-7);
+		padding: var(--cv-4) var(--cv-5);
+		border-left: 3px solid var(--cv-accent);
+		border-radius: var(--cv-radius-input);
+		background-color: rgb(255 255 255 / 8%);
+		color: var(--cv-text-on-navy);
+		font-size: var(--cv-text-sm);
+	}
+
+	.access {
+		display: flex;
+		flex-direction: column;
+		gap: var(--cv-4);
+		counter-reset: step;
+	}
+
+	.access li {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--cv-4);
+	}
+
+	.access__number {
+		display: flex;
+		flex: 0 0 auto;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: var(--cv-radius-pill);
+		background-color: var(--cv-marker-bg);
+		color: var(--cv-marker-fg);
+		font-size: var(--cv-text-sm);
+		font-weight: 700;
+	}
+
+	.access__note {
+		margin-top: var(--cv-6);
+	}
+
+	.final-row {
+		justify-content: center;
+		margin-top: var(--cv-6);
+	}
+
+	.final-note {
+		margin-top: var(--cv-6);
+	}
+</style>

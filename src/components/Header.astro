@@ -1,0 +1,247 @@
+---
+/**
+ * Site header: brand, primary navigation, language switcher, calls to action.
+ *
+ * The mobile menu is a native <details> element. It opens and closes with no script, it is
+ * operable from the keyboard by default, and the disclosure state is announced by screen
+ * readers without a single aria attribute of our own (docs/06-accessibility.md).
+ *
+ * Both calls to action leave the site and land in the application: there is no form anywhere
+ * on this website (docs/02-audience-and-funnels.md).
+ */
+import { APP_URL } from '../data/site';
+import { NAV_KEYS, localizedPath } from '../i18n/config';
+import type { Lang, PageKey } from '../i18n/config';
+import { ui } from '../i18n/ui';
+import Logo from './Logo.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+interface Props {
+	lang: Lang;
+	pageKey: PageKey;
+}
+
+const { lang, pageKey } = Astro.props;
+const t = ui(lang);
+const homeHref = localizedPath(lang, 'home');
+const navItems = NAV_KEYS.map((key) => ({
+	key,
+	href: localizedPath(lang, key),
+	label: t.nav[key],
+	current: key === pageKey,
+}));
+---
+
+<a class="skip-link" href="#main">{t.skipToContent}</a>
+
+<header class="site-header">
+	<div class="container header__inner">
+		<a class="header__brand" href={homeHref} aria-label={`Coverly, ${t.nav.home}`}>
+			<Logo height="1.9rem" />
+		</a>
+
+		<nav class="header__nav" aria-label={t.navLabel}>
+			<ul>
+				{
+					navItems.map((item) => (
+						<li>
+							<a
+								href={item.href}
+								class:list={['header__link', item.current && 'is-current']}
+								aria-current={item.current ? 'page' : undefined}
+							>
+								{item.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
+		<div class="header__actions">
+			<LanguageSwitcher lang={lang} pageKey={pageKey} />
+			<a class="btn btn--primary header__cta" href={APP_URL} rel="noopener">
+				{t.ctaPrimary}
+			</a>
+		</div>
+
+		<details class="header__menu">
+			<summary>
+				<span class="header__burger" aria-hidden="true"></span>
+				{t.menu}
+			</summary>
+			<div class="header__panel">
+				<nav aria-label={t.navLabel}>
+					<ul class="header__panel-nav">
+						{
+							navItems.map((item) => (
+								<li>
+									<a href={item.href} aria-current={item.current ? 'page' : undefined}>
+										{item.label}
+									</a>
+								</li>
+							))
+						}
+					</ul>
+				</nav>
+				<div class="header__panel-actions">
+					<a class="btn btn--primary" href={APP_URL} rel="noopener">{t.ctaPrimary}</a>
+					<LanguageSwitcher lang={lang} pageKey={pageKey} />
+				</div>
+			</div>
+		</details>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		border-bottom: 1px solid var(--cv-border);
+		background-color: var(--cv-surface);
+	}
+
+	.header__inner {
+		display: flex;
+		align-items: center;
+		gap: var(--cv-4);
+		min-height: 4rem;
+	}
+
+	.header__brand {
+		display: flex;
+		align-items: center;
+		margin-right: auto;
+		padding-block: var(--cv-2);
+		text-decoration: none;
+	}
+
+	.header__nav,
+	.header__actions {
+		display: none;
+	}
+
+	.header__nav ul {
+		display: flex;
+		align-items: center;
+		gap: var(--cv-1);
+	}
+
+	.header__link {
+		display: inline-block;
+		padding: var(--cv-2) var(--cv-3);
+		border-radius: var(--cv-radius-input);
+		color: var(--cv-text);
+		font-size: var(--cv-text-sm);
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.header__link:hover {
+		background-color: var(--cv-surface-2);
+		color: var(--cv-text);
+	}
+
+	/* Current page: weight plus an underline, so the state does not rely on colour. */
+	.header__link.is-current {
+		font-weight: 700;
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 6px;
+	}
+
+	.header__actions {
+		align-items: center;
+		gap: var(--cv-3);
+	}
+
+	.header__cta {
+		min-height: 2.5rem;
+		padding: var(--cv-2) var(--cv-4);
+		font-size: var(--cv-text-sm);
+	}
+
+	/* --- Mobile disclosure ------------------------------------------------ */
+
+	.header__menu summary {
+		display: flex;
+		align-items: center;
+		gap: var(--cv-2);
+		min-height: 2.75rem;
+		padding: var(--cv-2) var(--cv-3);
+		border: 1px solid var(--cv-border-strong);
+		border-radius: var(--cv-radius-btn);
+		cursor: pointer;
+		font-size: var(--cv-text-sm);
+		font-weight: 600;
+		list-style: none;
+	}
+
+	.header__menu summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.header__burger {
+		display: block;
+		width: 1.1rem;
+		height: 2px;
+		background-color: currentcolor;
+		box-shadow:
+			0 -5px 0 currentcolor,
+			0 5px 0 currentcolor;
+	}
+
+	.header__panel {
+		position: absolute;
+		top: 100%;
+		right: 0;
+		left: 0;
+		padding: var(--cv-4) var(--cv-gutter) var(--cv-5);
+		border-bottom: 1px solid var(--cv-border);
+		background-color: var(--cv-surface);
+		box-shadow: var(--cv-shadow-hover);
+	}
+
+	.header__panel-nav {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.header__panel-nav a {
+		display: block;
+		padding: var(--cv-3) 0;
+		border-bottom: 1px solid var(--cv-border);
+		color: var(--cv-text);
+		font-size: var(--cv-text-lg);
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.header__panel-nav a[aria-current='page'] {
+		font-weight: 700;
+	}
+
+	.header__panel-actions {
+		display: flex;
+		flex-direction: column;
+		gap: var(--cv-4);
+		margin-top: var(--cv-5);
+	}
+
+	.header__panel-actions .btn {
+		width: 100%;
+	}
+
+	@media (width >= 62rem) {
+		.header__nav,
+		.header__actions {
+			display: flex;
+		}
+
+		.header__menu {
+			display: none;
+		}
+	}
+</style>

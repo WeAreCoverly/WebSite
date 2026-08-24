@@ -1,0 +1,224 @@
+---
+/**
+ * Renders one legal document: legal notice, privacy, cookies, terms, accessibility statement.
+ *
+ * Company details are templated, not typed into the copy. Every {{token}} is resolved from
+ * src/data/site.ts, so replacing the placeholders at incorporation is a one file change that
+ * propagates to twenty pages (docs/09-legal.md).
+ *
+ * Every language except Italian carries the note saying the Italian version prevails.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { content } from '../copy';
+import { COMPANY } from '../data/site';
+import { DEFAULT_LANG, HTML_LANG, localizedPath } from '../i18n/config';
+import type { Lang, PageKey } from '../i18n/config';
+import { ui } from '../i18n/ui';
+import { breadcrumbSchema, webPageSchema } from '../data/schema';
+
+interface Props {
+	lang: Lang;
+	/** Which legal document to render. Also the page key, the two always match. */
+	doc: 'legalNotice' | 'privacy' | 'cookies' | 'terms' | 'accessibility';
+}
+
+const { lang, doc } = Astro.props;
+const c = content(lang);
+const t = ui(lang);
+const document = c.legal[doc];
+const pageKey = doc as PageKey;
+
+/** Company placeholders available to every legal text. */
+const TOKENS: Record<string, string> = {
+	legalName: COMPANY.legalName,
+	street: COMPANY.street,
+	postalCode: COMPANY.postalCode,
+	city: COMPANY.city,
+	region: COMPANY.region,
+	country: COMPANY.country,
+	uid: COMPANY.uid,
+	registerEntry: COMPANY.registerEntry,
+	vat: COMPANY.vat,
+};
+
+/** Replaces {{token}} with its value, and leaves an unknown token visible rather than blank. */
+function fill(text: string): string {
+	return text.replace(/\{\{(\w+)\}\}/g, (match, key: string) => TOKENS[key] ?? match);
+}
+
+const updatedLabel = new Intl.DateTimeFormat(HTML_LANG[lang], {
+	year: 'numeric',
+	month: 'long',
+	day: 'numeric',
+}).format(new Date(`${document.updated}T00:00:00Z`));
+
+const schemas = [
+	webPageSchema(lang, pageKey, document.meta.heading, document.meta.description, document.updated),
+	breadcrumbSchema(lang, pageKey, t.nav.home, t.nav[pageKey]),
+];
+---
+
+<BaseLayout
+	lang={lang}
+	pageKey={pageKey}
+	title={document.meta.title}
+	description={document.meta.description}
+	schemas={schemas}
+	ogType="article"
+>
+	<section class="legal">
+		<div class="container container-narrow">
+			<h1>{document.meta.heading}</h1>
+			{document.meta.intro && <p class="lead legal__intro">{document.meta.intro}</p>}
+
+			<p class="legal__updated small muted">
+				{t.lastUpdated}: <time datetime={document.updated}>{updatedLabel}</time>
+			</p>
+
+			{lang !== DEFAULT_LANG && <p class="prose__meta legal__note">{t.legalTranslationNote}</p>}
+
+			<div class="prose">
+				{
+					document.blocks.map((block) => {
+						switch (block.kind) {
+							case 'h2':
+								return <h2>{fill(block.text)}</h2>;
+							case 'h3':
+								return <h3>{fill(block.text)}</h3>;
+							case 'p':
+								return <p>{fill(block.text)}</p>;
+							case 'ul':
+								return (
+									<ul>
+										{block.items.map((i) => (
+											<li>{fill(i)}</li>
+										))}
+									</ul>
+								);
+							case 'ol':
+								return (
+									<ol>
+										{block.items.map((i) => (
+											<li>{fill(i)}</li>
+										))}
+									</ol>
+								);
+							case 'note':
+								return <p class="prose__meta">{fill(block.text)}</p>;
+							case 'dl':
+								return (
+									<dl class="legal__dl">
+										{block.items.map((item) => (
+											<div class="legal__dl-row">
+												<dt>{fill(item.term)}</dt>
+												<dd>{fill(item.value)}</dd>
+											</div>
+										))}
+									</dl>
+								);
+						}
+					})
+				}
+			</div>
+
+			<nav class="legal__others" aria-label={t.footerLegal}>
+				<h2 class="legal__others-title">{t.footerLegal}</h2>
+				<ul>
+					{
+						(['legalNotice', 'privacy', 'cookies', 'terms', 'accessibility'] as const)
+							.filter((key) => key !== doc)
+							.map((key) => (
+								<li>
+									<a href={localizedPath(lang, key)}>{t.nav[key]}</a>
+								</li>
+							))
+					}
+				</ul>
+			</nav>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.legal {
+		padding-block: var(--cv-8) var(--cv-9);
+	}
+
+	.legal__intro {
+		max-width: 42rem;
+		margin-top: var(--cv-4);
+	}
+
+	.legal__updated {
+		margin-top: var(--cv-4);
+	}
+
+	.legal__note {
+		max-width: 42rem;
+		margin-top: var(--cv-5);
+	}
+
+	.prose {
+		margin-top: var(--cv-6);
+	}
+
+	.legal__dl {
+		display: flex;
+		flex-direction: column;
+		gap: var(--cv-3);
+		padding: var(--cv-5);
+		border: 1px solid var(--cv-border);
+		border-radius: var(--cv-radius-card);
+		background-color: var(--cv-surface);
+	}
+
+	.legal__dl-row {
+		display: grid;
+		gap: var(--cv-1);
+	}
+
+	.legal__dl dt {
+		color: var(--cv-text-muted);
+		font-size: var(--cv-text-sm);
+		font-weight: 600;
+	}
+
+	.legal__dl dd {
+		margin: 0;
+	}
+
+	@media (width >= 40rem) {
+		.legal__dl-row {
+			grid-template-columns: 14rem 1fr;
+			gap: var(--cv-4);
+			align-items: baseline;
+		}
+	}
+
+	.legal__others {
+		max-width: 42rem;
+		margin-top: var(--cv-9);
+		padding-top: var(--cv-5);
+		border-top: 1px solid var(--cv-border);
+	}
+
+	.legal__others-title {
+		margin-bottom: var(--cv-3);
+		font-size: var(--cv-text-sm);
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.legal__others ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--cv-2) var(--cv-5);
+	}
+
+	.legal__others a {
+		font-size: var(--cv-text-sm);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+</style>

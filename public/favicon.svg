@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="Coverly">
+  <!--
+    Coverly brand mark: the same shield the app shows in the sidebar, so the browser tab, the
+    loading state and the Entra sign-in page read as one thing with the product.
+
+    Material Icons "shield" silhouette filled with the brand navy ($brand / $primary, #1E3A5F in
+    themes/_coverly-professional.scss), carrying the white check.
+
+    The check is a solid polygon, not a stroke: its thickness is ~12% of the mark width, which
+    survives being drawn at 16px in a browser tab. The earlier version of this file dropped the
+    check for that exact reason, back when it was a thin stroke.
+
+    On dark surfaces use coverly-shield-white.svg instead: a CSS filter cannot invert the shield
+    without erasing the check with it.
+  -->
+  <path fill="#1E3A5F" d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+  <path fill="#FFFFFF" d="M8.59 10.61 10.6 12.62 15.61 7.61 17.59 9.59 10.6 16.58 6.61 12.59Z"/>
+</svg>

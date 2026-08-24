@@ -1,0 +1,54 @@
+---
+/**
+ * Every page of the site, in every language, generated from one place.
+ *
+ * The alternative was forty route files, one per page per language, each repeating a slug that
+ * already lives in src/i18n/config.ts. Here the slug map is the single source of truth: adding a
+ * page means adding a key and four slugs, and the routes, the navigation, the hreflang block and
+ * the sitemap all follow (docs/03-information-architecture.md).
+ *
+ * Italian sits at the root, so its home page is the empty slug. The other languages are prefixed.
+ */
+import type { GetStaticPaths } from 'astro';
+import { LANGUAGES, SLUGS, localizedPath } from '../i18n/config';
+import type { Lang, PageKey } from '../i18n/config';
+import HomePage from '../page-templates/HomePage.astro';
+import BrokersPage from '../page-templates/BrokersPage.astro';
+import PricingPage from '../page-templates/PricingPage.astro';
+import SecurityPage from '../page-templates/SecurityPage.astro';
+import FaqPage from '../page-templates/FaqPage.astro';
+import LegalPage from '../page-templates/LegalPage.astro';
+
+export const getStaticPaths = (() => {
+	const keys = Object.keys(SLUGS) as PageKey[];
+
+	return LANGUAGES.flatMap((lang) =>
+		keys.map((pageKey) => {
+			// localizedPath returns "/de/preise/"; the route param is "de/preise".
+			const slug = localizedPath(lang, pageKey).replace(/^\/|\/$/g, '');
+			return {
+				params: { slug: slug === '' ? undefined : slug },
+				props: { lang, pageKey },
+			};
+		}),
+	);
+}) satisfies GetStaticPaths;
+
+interface Props {
+	lang: Lang;
+	pageKey: PageKey;
+}
+
+const { lang, pageKey } = Astro.props;
+
+const LEGAL_DOCS = ['legalNotice', 'privacy', 'cookies', 'terms', 'accessibility'] as const;
+type LegalDoc = (typeof LEGAL_DOCS)[number];
+const isLegal = (key: PageKey): key is LegalDoc => (LEGAL_DOCS as readonly string[]).includes(key);
+---
+
+{pageKey === 'home' && <HomePage lang={lang} />}
+{pageKey === 'brokers' && <BrokersPage lang={lang} />}
+{pageKey === 'pricing' && <PricingPage lang={lang} />}
+{pageKey === 'security' && <SecurityPage lang={lang} />}
+{pageKey === 'faq' && <FaqPage lang={lang} />}
+{isLegal(pageKey) && <LegalPage lang={lang} doc={pageKey} />}

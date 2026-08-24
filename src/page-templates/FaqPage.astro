@@ -1,0 +1,146 @@
+---
+/**
+ * Frequently asked questions.
+ *
+ * This is the page an answer engine reads most willingly: short questions, self contained
+ * answers, no context needed from elsewhere on the site. Every answer is written to survive
+ * being quoted on its own (docs/08-seo.md).
+ *
+ * All groups are emitted as one FAQPage graph, and the answers stay in the DOM even when the
+ * accordion item is closed.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { content } from '../copy';
+import { APP_URL } from '../data/site';
+import { localizedPath } from '../i18n/config';
+import type { Lang } from '../i18n/config';
+import { ui } from '../i18n/ui';
+import { breadcrumbSchema, faqPageSchema, webPageSchema } from '../data/schema';
+import Accordion from '../components/Accordion.astro';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = content(lang);
+const t = ui(lang);
+const p = c.faq;
+
+const allItems = p.groups.flatMap((g) => g.items);
+
+const schemas = [
+	webPageSchema(lang, 'faq', p.meta.heading, p.meta.description),
+	breadcrumbSchema(lang, 'faq', t.nav.home, t.nav.faq),
+	faqPageSchema(allItems, lang),
+];
+---
+
+<BaseLayout
+	lang={lang}
+	pageKey="faq"
+	title={p.meta.title}
+	description={p.meta.description}
+	schemas={schemas}
+>
+	{/* The whole page stays in the narrow reading column, hero included, so nothing shifts
+	   sideways as the reader scrolls from the introduction into the questions. */}
+	<section class="page-hero">
+		<div class="container container-narrow">
+			<h1>{p.meta.heading}</h1>
+			{p.meta.intro && <p class="lead">{p.meta.intro}</p>}
+		</div>
+	</section>
+
+	<section class="section faq-section">
+		<div class="container container-narrow">
+			{/* Index of the groups: a plain list of in-page links, no script involved. */}
+			<nav class="faq-index" aria-label={p.meta.heading}>
+				<ul>
+					{
+						p.groups.map((group, i) => (
+							<li>
+								<a href={`#faq-${i + 1}`}>{group.title}</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+
+			{
+				p.groups.map((group, i) => (
+					<section class="faq-group" id={`faq-${i + 1}`}>
+						<h2>{group.title}</h2>
+						<Accordion items={group.items} />
+					</section>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="section section--alt">
+		<div class="container container-narrow text-center">
+			<h2>{p.finalCta.title}</h2>
+			<p class="lead">{p.finalCta.lead}</p>
+			<div class="btn-row final-row">
+				<a class="btn btn--primary" href={APP_URL} rel="noopener">{p.finalCta.primary}</a>
+				<a class="btn btn--ghost" href={localizedPath(lang, 'security')}>{t.nav.security}</a>
+			</div>
+			<p class="small muted final-note">{t.footerDisclaimer}</p>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.page-hero {
+		padding-block: var(--cv-8) var(--cv-6);
+		background-color: var(--cv-bg);
+	}
+
+	.page-hero .lead {
+		margin-top: var(--cv-4);
+	}
+
+	.faq-section {
+		padding-top: var(--cv-2);
+	}
+
+	.faq-index {
+		margin-bottom: var(--cv-8);
+		padding: var(--cv-4) var(--cv-5);
+		border: 1px solid var(--cv-border);
+		border-radius: var(--cv-radius-card);
+		background-color: var(--cv-surface-2);
+	}
+
+	.faq-index ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--cv-2) var(--cv-5);
+	}
+
+	.faq-index a {
+		font-size: var(--cv-text-sm);
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.faq-group + .faq-group {
+		margin-top: var(--cv-8);
+	}
+
+	.faq-group h2 {
+		margin-bottom: var(--cv-4);
+		font-size: var(--cv-text-xl);
+	}
+
+	.final-row {
+		justify-content: center;
+		margin-top: var(--cv-6);
+	}
+
+	.final-note {
+		margin-top: var(--cv-6);
+	}
+</style>

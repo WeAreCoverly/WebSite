@@ -1,0 +1,190 @@
+/* ==========================================================================
+   Coverly website - design tokens
+   --------------------------------------------------------------------------
+   Single source of colour, type and spacing for the public site. Values mirror
+   the application theme so the site and the app read as one product:
+   WebApp/src/frontend/src/styles/themes/_coverly-professional.scss and
+   WebApp/docs/guidelines/frontend.md sections 3 to 5.
+
+   Rule, same as the app: no raw hex outside this file. Components reference
+   var(--cv-*) only.
+
+   Contrast ratios in the comments were measured against WCAG 2.2 AA
+   (4.5:1 body text, 3:1 large text and non-text). See docs/06-accessibility.md.
+   ========================================================================== */
+
+:root {
+	color-scheme: light dark;
+
+	/* --- Brand ---------------------------------------------------------- */
+	--cv-navy: #1e3a5f; /* Blu Notte, $primary / $brand. 11.5:1 on white */
+	--cv-navy-dark: #162c48; /* pre-computed hover shade, same as the Entra sign-in CSS */
+	--cv-navy-deep: #0f2440; /* section bands, pre-computed */
+	--cv-blue: #2d6db5; /* Blu Elettrico, $primary-light. 5.3:1 on white */
+	--cv-accent: #00b4d8; /* Turchese, $accent. 2.5:1 on white: DECORATIVE ONLY, never text on light */
+	--cv-accent-soft: #cdf1fa; /* pre-computed tint for chips and rules */
+
+	/* Brand navy that never flips with the colour scheme. Needed wherever navy is a FOREGROUND on
+	   a surface that stays light in both schemes: the dark mode --cv-navy is darker still, so it
+	   would land dark on light-and-dark alike and disappear on the second one. */
+	--cv-navy-fixed: #1e3a5f;
+
+	/* --- Surfaces ------------------------------------------------------- */
+	--cv-bg: #f7f9fc; /* Grigio Ghiaccio, $light */
+	--cv-bg-alt: #eef2f8; /* alternating band, pre-computed */
+	--cv-surface: #ffffff;
+	--cv-surface-2: #f2f6fb;
+	--cv-border: #e2e8f0; /* $brand-two, slate 200 */
+	--cv-border-strong: #cbd5e1; /* slate 300, 1.5:1 on white: decorative separators only */
+
+	/* --- Text ----------------------------------------------------------- */
+	--cv-text: #1a1a2e; /* $body-color, 16.4:1 on white */
+	--cv-text-muted: #5a6472; /* darkened from the app $text-muted for 6.1:1 on white */
+	--cv-text-on-navy: #ffffff; /* 11.5:1 on navy */
+	--cv-text-on-navy-muted: #c6d4e6; /* 7.4:1 on navy */
+	--cv-link: #2d6db5;
+	--cv-link-hover: #1e3a5f;
+
+	/* Outline of ghost buttons and other bordered controls. It cannot simply be the brand navy:
+	   in dark mode navy is the darkest value in the palette, so a navy outline on a dark surface
+	   measures about 1.2:1 and disappears. */
+	--cv-outline: #1e3a5f;
+
+	/* --- Status --------------------------------------------------------- */
+	--cv-success: #0f7a5a; /* darkened from $success for 4.9:1 text use */
+	--cv-success-bg: #dcfce7;
+	--cv-warning: #92600a; /* darkened from $warning for 5.3:1 text use */
+	--cv-warning-bg: #fef3c7;
+	--cv-danger: #b91c1c; /* darkened from $danger for 6.2:1 text use */
+	--cv-danger-bg: #fee2e2;
+
+	/* --- Tinted chips: card icons, step markers, buttons on navy bands ---- */
+	/* Three pairs that are always set together, because each one is a small filled shape carrying
+	   a glyph. Getting one half from a flipping token and the other half from a fixed one is how
+	   an icon ends up navy on navy. */
+	--cv-icon-bg: #cdf1fa; /* icon chip inside a card. Navy on it measures 9.6:1 */
+	--cv-icon-fg: #1e3a5f;
+
+	--cv-marker-bg: #1e3a5f; /* numbered step and ordered list markers */
+	--cv-marker-fg: #ffffff;
+
+	--cv-on-navy-surface: #ffffff; /* the light button sitting on a navy band */
+	--cv-on-navy-surface-hover: #eef2f8;
+
+	/* --- Focus ---------------------------------------------------------- */
+	/* WCAG 2.2 1.4.11 needs 3:1 for the indicator against the background.
+	   Turquoise is 2.5:1 on white and cannot carry the ring in light mode. */
+	--cv-focus: #1e3a5f;
+	--cv-focus-offset: 3px;
+
+	/* --- Typography ----------------------------------------------------- */
+	--cv-font: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', arial, sans-serif;
+
+	/* Fluid scale, min at 375px and max at 1280px. rem based so browser zoom
+	   and user font-size settings keep working (WCAG 1.4.4). */
+	--cv-text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
+	--cv-text-sm: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+	--cv-text-base: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+	--cv-text-lg: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
+	--cv-text-xl: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+	--cv-text-2xl: clamp(1.5rem, 1.3rem + 0.85vw, 2rem);
+	--cv-text-3xl: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem);
+	--cv-text-4xl: clamp(2.25rem, 1.7rem + 2.35vw, 3.5rem);
+
+	--cv-leading-tight: 1.15;
+	--cv-leading-snug: 1.35;
+	--cv-leading: 1.6;
+	--cv-leading-loose: 1.75;
+
+	/* --- Spacing, 8px base --------------------------------------------- */
+	--cv-1: 0.25rem;
+	--cv-2: 0.5rem;
+	--cv-3: 0.75rem;
+	--cv-4: 1rem;
+	--cv-5: 1.5rem;
+	--cv-6: 2rem;
+	--cv-7: 2.5rem;
+	--cv-8: 3rem;
+	--cv-9: 4rem;
+	--cv-10: 5rem;
+	--cv-11: 6rem;
+
+	--cv-section-y: clamp(3rem, 2rem + 5vw, 6rem);
+	--cv-gutter: clamp(1rem, 0.5rem + 2vw, 1.5rem);
+	--cv-container: 74rem;
+	--cv-container-narrow: 46rem;
+
+	/* --- Shape ---------------------------------------------------------- */
+	--cv-radius-card: 16px;
+	--cv-radius-btn: 12px;
+	--cv-radius-input: 10px;
+	--cv-radius-pill: 999px;
+
+	--cv-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+	--cv-shadow-hover: 0 4px 16px rgb(0 0 0 / 12%);
+	--cv-shadow-lg: 0 12px 32px rgb(15 36 64 / 14%);
+
+	--cv-transition: 160ms ease;
+}
+
+/* ==========================================================================
+   Dark mode
+   Follows the visitor's system setting only. The site stores nothing on the
+   device, so there is no manual toggle to persist (docs/09-legal.md).
+   Palette mirrors the app dark theme ($dark-body-bg and friends).
+   ========================================================================== */
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--cv-navy: #16283f;
+		--cv-navy-dark: #101d2e;
+		--cv-navy-deep: #0b1524;
+
+		--cv-bg: #0f172a; /* slate 900 */
+		--cv-bg-alt: #131f38;
+		--cv-surface: #1e293b; /* slate 800 */
+		--cv-surface-2: #24334a;
+		--cv-border: #334155; /* slate 700 */
+		--cv-border-strong: #475569;
+
+		--cv-text: #e2e8f0; /* slate 200, 13.9:1 on the dark body */
+		--cv-text-muted: #a9b6c8; /* 8.5:1 on the dark body */
+		--cv-text-on-navy: #ffffff;
+		--cv-text-on-navy-muted: #b9c8dc;
+
+		--cv-link: #8fc2f0; /* 9.5:1 on the dark body, the light-mode blue is only 3.4:1 there */
+		--cv-link-hover: #cdf1fa;
+
+		--cv-outline: #c3d0e0; /* 8.9:1 on the dark body */
+
+		--cv-accent-soft: #14384a;
+
+		/* The icon keeps a tinted chip but the glyph turns turquoise: 7.6:1 on that chip.
+		   Brand navy here would be 1.1:1 and invisible. */
+		--cv-icon-bg: #14384a;
+		--cv-icon-fg: #7dd8f0;
+
+		/* A dark navy circle on a dark card reads as no circle at all, so the marker inverts:
+		   light chip, dark glyph, 11.4:1. */
+		--cv-marker-bg: #c3d0e0;
+		--cv-marker-fg: #0f172a;
+
+		/* Stays light on the navy band, whatever the scheme does to --cv-surface. */
+		--cv-on-navy-surface: #f1f5fb;
+		--cv-on-navy-surface-hover: #dbe4f0;
+
+		--cv-success: #4ade80;
+		--cv-success-bg: #123527;
+		--cv-warning: #fbbf24;
+		--cv-warning-bg: #3a2a08;
+		--cv-danger: #f87171;
+		--cv-danger-bg: #3b1517;
+
+		/* Turquoise reaches 7.2:1 on the dark body, so it can carry the ring here. */
+		--cv-focus: #00b4d8;
+
+		--cv-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+		--cv-shadow-hover: 0 4px 16px rgb(0 0 0 / 50%);
+		--cv-shadow-lg: 0 12px 32px rgb(0 0 0 / 55%);
+	}
+}

@@ -1,0 +1,211 @@
+---
+/**
+ * Security and privacy page, at product level. It is not the legal privacy notice: that one is
+ * in src/copy/<lang>/legal.ts and covers the website itself.
+ *
+ * The last section is the one nobody expects on a marketing site: what this website does, and
+ * the fact that its hosting provider writes visitor IP addresses into technical logs. Stating
+ * it here is what makes the rest of the page believable (docs/04-content-and-copy.md).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { content } from '../copy';
+import { APP_URL } from '../data/site';
+import { localizedPath } from '../i18n/config';
+import type { Lang } from '../i18n/config';
+import { ui } from '../i18n/ui';
+import { breadcrumbSchema, webPageSchema } from '../data/schema';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = content(lang);
+const t = ui(lang);
+const p = c.security;
+
+const pillarIcons = ['document', 'lock', 'location', 'search'] as const;
+
+const schemas = [
+	webPageSchema(lang, 'security', p.meta.heading, p.meta.description),
+	breadcrumbSchema(lang, 'security', t.nav.home, t.nav.security),
+];
+---
+
+<BaseLayout
+	lang={lang}
+	pageKey="security"
+	title={p.meta.title}
+	description={p.meta.description}
+	schemas={schemas}
+>
+	<section class="page-hero">
+		<div class="container">
+			<div class="page-hero__text">
+				<h1>{p.meta.heading}</h1>
+				{p.meta.intro && <p class="lead">{p.meta.intro}</p>}
+			</div>
+		</div>
+	</section>
+
+	{/* -------------------------------------------------------------- Pillars */}
+	<section class="section pillars-section">
+		<div class="container">
+			<ul class="grid grid-4">
+				{
+					p.pillars.map((item, i) => (
+						<li class="card">
+							<span class="card__icon">
+								<Icon name={pillarIcons[i] ?? 'shield'} />
+							</span>
+							<h2 class="pillar__title">{item.title}</h2>
+							<p class="muted">{item.text}</p>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	{/* ----------------------------------------------------------- Delegation */}
+	<section class="section section--alt">
+		<div class="container">
+			<div class="section-head">
+				<h2>{p.delegation.title}</h2>
+				<p class="lead">{p.delegation.lead}</p>
+			</div>
+			<ul class="grid grid-2">
+				{
+					p.delegation.items.map((item) => (
+						<li class="card card--flat">
+							<h3>{item.title}</h3>
+							<p class="muted">{item.text}</p>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	{/* ----------------------------------------------------------------- Data */}
+	<section class="section">
+		<div class="container">
+			<div class="section-head">
+				<h2>{p.data.title}</h2>
+				<p class="lead">{p.data.lead}</p>
+			</div>
+			<ul class="grid grid-3">
+				{
+					p.data.items.map((item) => (
+						<li class="card card--flat">
+							<h3>{item.title}</h3>
+							<p class="muted">{item.text}</p>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------------- AI */}
+	<section class="section section--navy">
+		<div class="container">
+			<div class="section-head">
+				<h2>{p.ai.title}</h2>
+				<p class="lead">{p.ai.lead}</p>
+			</div>
+			<ul class="grid grid-2 ai-list">
+				{
+					p.ai.items.map((item) => (
+						<li>
+							<h3>{item.title}</h3>
+							<p class="muted">{item.text}</p>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	{/* ----------------------------------------------------------------- Site */}
+	<section class="section">
+		<div class="container container-narrow">
+			<div class="section-head">
+				<h2>{p.site.title}</h2>
+				<p class="lead">{p.site.lead}</p>
+			</div>
+			<ul class="list-check site-list">
+				{p.site.items.map((item) => <li>{item}</li>)}
+			</ul>
+			<p class="more">
+				<a href={localizedPath(lang, 'privacy')}>{t.nav.privacy}</a>
+				<span aria-hidden="true"> &middot; </span>
+				<a href={localizedPath(lang, 'cookies')}>{t.nav.cookies}</a>
+			</p>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------ Final CTA */}
+	<section class="section section--alt">
+		<div class="container container-narrow text-center">
+			<h2>{p.finalCta.title}</h2>
+			<p class="lead">{p.finalCta.lead}</p>
+			<div class="btn-row final-row">
+				<a class="btn btn--primary" href={APP_URL} rel="noopener">{p.finalCta.primary}</a>
+			</div>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.page-hero {
+		padding-block: var(--cv-8) var(--cv-6);
+		background-color: var(--cv-bg);
+	}
+
+	.page-hero__text {
+		max-width: 46rem;
+	}
+
+	.page-hero .lead {
+		margin-top: var(--cv-4);
+	}
+
+	.pillars-section {
+		padding-top: var(--cv-2);
+	}
+
+	.pillar__title {
+		font-size: var(--cv-text-lg);
+		font-weight: 600;
+		letter-spacing: -0.01em;
+	}
+
+	.pillar__title + p {
+		margin-top: var(--cv-2);
+	}
+
+	.ai-list li > * + * {
+		margin-top: var(--cv-2);
+	}
+
+	.site-list {
+		font-size: var(--cv-text-base);
+	}
+
+	.more {
+		margin-top: var(--cv-6);
+		font-weight: 600;
+	}
+
+	.more a {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.final-row {
+		justify-content: center;
+		margin-top: var(--cv-6);
+	}
+</style>

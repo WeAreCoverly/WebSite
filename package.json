@@ -1,0 +1,23 @@
+{
+	"name": "coverly-website",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Coverly public marketing website (www.wearecoverly.com). Static, zero JavaScript, four languages.",
+	"scripts": {
+		"dev": "astro dev --port 4321",
+		"start": "astro dev --port 4321",
+		"build": "astro check && astro build",
+		"build:fast": "astro build",
+		"preview": "astro preview --port 4321",
+		"check": "astro check",
+		"og": "node scripts/render-og.mjs"
+	},
+	"dependencies": {
+		"astro": "^5.16.2"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.4",
+		"typescript": "^5.9.3"
+	}
+}

@@ -1,0 +1,144 @@
+---
+/**
+ * The single layout of the site: head, header, main, footer.
+ *
+ * Everything search engines and answer engines rely on is assembled here, once, so no page can
+ * ship without a canonical, without hreflang or without structured data (docs/08-seo.md).
+ *
+ * The page ships zero JavaScript. In production a Content Security Policy with `script-src 'none'`
+ * is emitted as a meta tag, which turns that promise into something the browser enforces. It is
+ * skipped in dev because the Astro dev server injects its own hot reload client.
+ */
+import { SITE_URL } from '../data/site';
+import { alternates, HTML_LANG, OG_LOCALE, LANGUAGES, DEFAULT_LANG } from '../i18n/config';
+import type { Lang, PageKey } from '../i18n/config';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+	lang: Lang;
+	pageKey: PageKey;
+	title: string;
+	description: string;
+	/** Extra JSON-LD graphs appended after the site-wide ones. */
+	schemas?: Record<string, unknown>[];
+	/** Legal and utility pages stay out of the index-first priority but remain indexable. */
+	ogType?: 'website' | 'article';
+}
+
+const { lang, pageKey, title, description, schemas = [], ogType = 'website' } = Astro.props;
+
+const alts = alternates(pageKey);
+const currentPath = alts.find((a) => a.lang === lang)!.path;
+const canonical = new URL(currentPath, SITE_URL).href;
+/** One preview card per language, rendered by `npm run og`. Italian is the unsuffixed default. */
+const ogImage = new URL(
+	lang === DEFAULT_LANG ? '/og-image.png' : `/og-image-${lang}.png`,
+	SITE_URL,
+).href;
+
+/** The brand is appended only when the page title does not already carry it. */
+const fullTitle = title.includes('Coverly') ? title : `${title} | Coverly`;
+
+const isProd = import.meta.env.PROD;
+const csp = [
+	"default-src 'self'",
+	"script-src 'none'",
+	"style-src 'self' 'unsafe-inline'",
+	"img-src 'self' data:",
+	"font-src 'self'",
+	"connect-src 'none'",
+	"form-action 'none'",
+	"base-uri 'self'",
+	"object-src 'none'",
+].join('; ');
+---
+
+<!doctype html>
+<html lang={HTML_LANG[lang]}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		{isProd && <meta http-equiv="content-security-policy" content={csp} />}
+
+		<title>{fullTitle}</title>
+		<meta name="description" content={description} />
+
+		<link rel="canonical" href={canonical} />
+		{
+			alts.map((a) => (
+				<link rel="alternate" hreflang={a.hreflang} href={new URL(a.path, SITE_URL).href} />
+			))
+		}
+		<link
+			rel="alternate"
+			hreflang="x-default"
+			href={new URL(alts.find((a) => a.lang === DEFAULT_LANG)!.path, SITE_URL).href}
+		/>
+
+		{/* Full snippets and large previews: the pages are written to be quoted (docs/08-seo.md). */}
+		<meta
+			name="robots"
+			content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+		/>
+
+		<meta property="og:type" content={ogType} />
+		<meta property="og:site_name" content="Coverly" />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Coverly" />
+		<meta property="og:locale" content={OG_LOCALE[lang]} />
+		{
+			LANGUAGES.filter((l) => l !== lang).map((l) => (
+				<meta property="og:locale:alternate" content={OG_LOCALE[l]} />
+			))
+		}
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={fullTitle} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImage} />
+
+		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f9fc" />
+		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a" />
+
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+
+		{/* The latin subset carries every character these four languages need most often. */}
+		<link
+			rel="preload"
+			href="/fonts/inter-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin="anonymous"
+		/>
+
+		{
+			schemas.map((schema) => (
+				<script type="application/ld+json" set:html={JSON.stringify(schema)} is:inline />
+			))
+		}
+	</head>
+
+	<body>
+		<Header lang={lang} pageKey={pageKey} />
+		<main id="main">
+			<slot />
+		</main>
+		<Footer lang={lang} pageKey={pageKey} />
+	</body>
+</html>
+
+<style>
+	main {
+		display: block;
+	}
+</style>

@@ -1,0 +1,49 @@
+---
+/**
+ * Question and answer accordion, built on native <details> elements.
+ *
+ * No script, no aria wiring, no focus management to get wrong: the browser already does all of
+ * it. The answers stay in the DOM whether the item is open or closed, so search engines and
+ * answer engines read the full text either way (docs/08-seo.md).
+ */
+import type { QaItem } from '../copy/types';
+
+interface Props {
+	items: QaItem[];
+	/** Heading level used for each question, so the page keeps a correct outline. */
+	level?: 'h3' | 'h4';
+	/** Opens the first item, useful when the accordion is the main content of a section. */
+	openFirst?: boolean;
+}
+
+const { items, level = 'h3', openFirst = false } = Astro.props;
+const Heading = level;
+---
+
+<div class="accordion">
+	{
+		items.map((item, index) => (
+			<details open={openFirst && index === 0}>
+				<summary>
+					<Heading class="accordion__q">{item.question}</Heading>
+				</summary>
+				<div class="accordion__body">
+					{item.answer.map((paragraph) => (
+						<p>{paragraph}</p>
+					))}
+				</div>
+			</details>
+		))
+	}
+</div>
+
+<style>
+	/* The heading sits inside the summary so the outline stays correct; the summary keeps the
+	   click target and the disclosure semantics. */
+	.accordion__q {
+		margin: 0;
+		font-size: inherit;
+		font-weight: inherit;
+		letter-spacing: inherit;
+	}
+</style>

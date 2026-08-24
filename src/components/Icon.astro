@@ -1,0 +1,73 @@
+---
+/**
+ * Inline icon set.
+ *
+ * Drawn from the Material Icons silhouettes the application already uses, so the site and the
+ * product share one visual language. Inlined rather than loaded as a font or a sprite: no extra
+ * request, no flash of missing glyphs, and the icon inherits the surrounding colour.
+ *
+ * Icons here are decorative. They always sit next to a text label, so they are hidden from
+ * assistive technology (docs/06-accessibility.md).
+ */
+type IconName =
+	| 'upload'
+	| 'sparkles'
+	| 'chat'
+	| 'shield'
+	| 'lock'
+	| 'bell'
+	| 'claim'
+	| 'tag'
+	| 'location'
+	| 'people'
+	| 'chart'
+	| 'check'
+	| 'clock'
+	| 'search'
+	| 'document';
+
+interface Props {
+	name: IconName;
+	class?: string;
+}
+
+const { name, class: className } = Astro.props;
+
+/** Single path per icon, 24x24 viewBox, filled. */
+const PATHS: Record<IconName, string> = {
+	upload: 'M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z',
+	sparkles:
+		'M12 2l1.9 5.1L19 9l-5.1 1.9L12 16l-1.9-5.1L5 9l5.1-1.9L12 2zm6 12l.95 2.55L21.5 17.5l-2.55.95L18 21l-.95-2.55L14.5 17.5l2.55-.95L18 14zM6 15l.8 2.2 2.2.8-2.2.8L6 21l-.8-2.2L3 18l2.2-.8L6 15z',
+	chat: 'M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-8H6V4h12v2z',
+	shield: 'M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z',
+	lock: 'M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm3 12a2 2 0 1 1 0-4 2 2 0 0 1 0 4z',
+	bell: 'M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5a6 6 0 0 0-5-5.91V4a1 1 0 0 0-2 0v1.09A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z',
+	claim: 'M19 3h-4.18A3 3 0 0 0 9.18 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-1 15-4-4 1.41-1.41L11 15.17l5.59-5.58L18 11l-7 7z',
+	tag: 'M21.41 11.58 12.41 2.58A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.42l9 9a2 2 0 0 0 2.82 0l7-7a2 2 0 0 0 0-2.84zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z',
+	location: 'M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z',
+	people:
+		'M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h8v-2.5c0-.85.33-2.34 2.37-3.47A12.9 12.9 0 0 0 8 13zm8 0c-.29 0-.62 0-.97.05C18.06 14.18 19 15.67 19 16.5V19h5v-2.5c0-2.33-4.67-3.5-7-3.5z',
+	chart: 'M4 20h16v2H4v-2zM6 10h3v8H6v-8zm4.5-6h3v14h-3V4zM15 13h3v5h-3v-5z',
+	check: 'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+	/* The outer ring is drawn against the inner circle so the nonzero winding rule cuts it out:
+	   a single arc subpath would fill as a solid disc and lose the hands. */
+	clock:
+		'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',
+	search:
+		'M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z',
+	document:
+		'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z',
+};
+---
+
+<svg
+	class={className}
+	viewBox="0 0 24 24"
+	width="24"
+	height="24"
+	fill="currentColor"
+	aria-hidden="true"
+	focusable="false"
+>
+	<path d={PATHS[name]}></path>
+</svg>

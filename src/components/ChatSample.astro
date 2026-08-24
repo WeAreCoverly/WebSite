@@ -1,0 +1,181 @@
+---
+/**
+ * The illustration that carries the whole product argument: an answer that cites the customer
+ * own documents, including the case where the policy and the general terms disagree.
+ *
+ * It is drawn in HTML and CSS, not captured from the application. That is deliberate: it stays
+ * sharp at any size, translates with the rest of the page, reads correctly in dark mode and to a
+ * screen reader, and it never goes stale when the product interface changes. The content is
+ * labelled as an example directly under it, so nobody can mistake it for a real contract
+ * (docs/04-content-and-copy.md).
+ */
+import type { Citation } from '../copy/types';
+import Icon from './Icon.astro';
+
+interface Props {
+	question: string;
+	answer: string[];
+	citations: Citation[];
+	disclaimer: string;
+	note: string;
+	/** Accessible name of the whole figure. */
+	label: string;
+}
+
+const { question, answer, citations, disclaimer, note, label } = Astro.props;
+---
+
+<figure class="chat" aria-label={label}>
+	<div class="chat__window">
+		<p class="chat__bubble chat__bubble--user">{question}</p>
+
+		<div class="chat__bubble chat__bubble--ai">
+			<span class="chat__who">
+				<Icon name="sparkles" class="chat__who-icon" />
+				Coverly
+			</span>
+			{answer.map((paragraph) => <p>{paragraph}</p>)}
+
+			<ul class="chat__sources">
+				{
+					citations.map((c) => (
+						<li>
+							<Icon name="document" class="chat__source-icon" />
+							<span>
+								<strong>{c.label}</strong>
+								<span class="chat__source-ref">{c.reference}</span>
+							</span>
+						</li>
+					))
+				}
+			</ul>
+
+			<p class="chat__disclaimer">{disclaimer}</p>
+		</div>
+	</div>
+
+	<figcaption class="chat__note">{note}</figcaption>
+</figure>
+
+<style>
+	.chat {
+		margin: 0;
+	}
+
+	.chat__window {
+		display: flex;
+		flex-direction: column;
+		gap: var(--cv-4);
+		padding: var(--cv-5);
+		border: 1px solid var(--cv-border);
+		border-radius: var(--cv-radius-card);
+		background-color: var(--cv-surface);
+		box-shadow: var(--cv-shadow-lg);
+	}
+
+	.chat__bubble {
+		max-width: 92%;
+		padding: var(--cv-4);
+		border-radius: var(--cv-radius-card);
+		font-size: var(--cv-text-base);
+		line-height: var(--cv-leading);
+	}
+
+	/* Customer side: the app uses primary at low opacity, pre-computed here. */
+	.chat__bubble--user {
+		align-self: flex-end;
+		border-bottom-right-radius: var(--cv-2);
+		background-color: #e8f0fe;
+		color: #16283f;
+		font-weight: 500;
+	}
+
+	.chat__bubble--ai {
+		align-self: flex-start;
+		border: 1px solid var(--cv-border);
+		border-bottom-left-radius: var(--cv-2);
+		background-color: var(--cv-surface-2);
+	}
+
+	.chat__bubble--ai > * + * {
+		margin-top: var(--cv-3);
+	}
+
+	.chat__who {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--cv-2);
+		color: var(--cv-text-muted);
+		font-size: var(--cv-text-xs);
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.chat__who-icon {
+		width: 1rem;
+		height: 1rem;
+		color: var(--cv-accent);
+	}
+
+	.chat__sources {
+		display: flex;
+		flex-direction: column;
+		gap: var(--cv-2);
+		padding-top: var(--cv-3);
+		border-top: 1px solid var(--cv-border);
+	}
+
+	.chat__sources li {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--cv-2);
+		font-size: var(--cv-text-xs);
+		line-height: 1.5;
+	}
+
+	.chat__source-icon {
+		flex: 0 0 auto;
+		width: 0.9rem;
+		height: 0.9rem;
+		margin-top: 0.15em;
+		color: var(--cv-text-muted);
+	}
+
+	.chat__sources strong {
+		display: block;
+		color: var(--cv-text);
+		font-weight: 700;
+		letter-spacing: 0.03em;
+	}
+
+	.chat__source-ref {
+		color: var(--cv-text-muted);
+	}
+
+	.chat__disclaimer {
+		color: var(--cv-text-muted);
+		font-size: var(--cv-text-xs);
+		font-style: italic;
+	}
+
+	.chat__note {
+		margin-top: var(--cv-3);
+		color: var(--cv-text-muted);
+		font-size: var(--cv-text-xs);
+		line-height: 1.5;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.chat__bubble--user {
+			background-color: #1d3557;
+			color: #e2e8f0;
+		}
+	}
+
+	@media (width >= 48rem) {
+		.chat__window {
+			padding: var(--cv-6);
+		}
+	}
+</style>

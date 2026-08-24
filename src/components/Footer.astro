@@ -1,0 +1,191 @@
+---
+/**
+ * Site footer: brand line, product links, legal links, language column, company block.
+ *
+ * The company block is where the placeholders of an entity still being incorporated surface.
+ * They are rendered as visible placeholder text rather than quietly omitted, so nobody ships
+ * a legal notice that looks finished and is not (docs/09-legal.md).
+ *
+ * There is no email address and no phone number here, by decision. The line about the support
+ * section inside the application is the only contact route the site describes.
+ */
+import { APP_URL, COMPANY } from '../data/site';
+import { NAV_KEYS, LEGAL_KEYS, localizedPath } from '../i18n/config';
+import type { Lang, PageKey } from '../i18n/config';
+import { ui } from '../i18n/ui';
+import Logo from './Logo.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+interface Props {
+	lang: Lang;
+	pageKey: PageKey;
+}
+
+const { lang, pageKey } = Astro.props;
+const t = ui(lang);
+const year = 2026;
+---
+
+<footer class="site-footer">
+	<div class="container">
+		<div class="footer__grid">
+			<div class="footer__brand">
+				<Logo variant="on-navy" height="1.9rem" />
+				<p class="footer__tagline">{t.footerTagline}</p>
+				<a class="btn btn--on-navy footer__cta" href={APP_URL} rel="noopener">{t.ctaPrimary}</a>
+			</div>
+
+			<nav class="footer__col" aria-label={t.footerProduct}>
+				<h2 class="footer__title">{t.footerProduct}</h2>
+				<ul>
+					<li><a href={localizedPath(lang, 'home')}>{t.nav.home}</a></li>
+					{
+						NAV_KEYS.map((key) => (
+							<li>
+								<a href={localizedPath(lang, key)}>{t.nav[key]}</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+
+			<nav class="footer__col" aria-label={t.footerLegal}>
+				<h2 class="footer__title">{t.footerLegal}</h2>
+				<ul>
+					{
+						LEGAL_KEYS.map((key) => (
+							<li>
+								<a href={localizedPath(lang, key)}>{t.nav[key]}</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+
+			<div class="footer__col">
+				<h2 class="footer__title">{t.footerLanguage}</h2>
+				<LanguageSwitcher lang={lang} pageKey={pageKey} variant="stacked" />
+			</div>
+		</div>
+
+		<hr class="footer__rule" />
+
+		<div class="footer__legal">
+			<p class="footer__disclaimer">{t.footerDisclaimer}</p>
+			<p class="footer__company">
+				<span>{COMPANY.legalName}</span>
+				<span aria-hidden="true"> &middot; </span>
+				<span>{COMPANY.street}, {COMPANY.postalCode} {COMPANY.city}, {COMPANY.country}</span>
+				<span aria-hidden="true"> &middot; </span>
+				<span>{COMPANY.uid}</span>
+			</p>
+			{COMPANY.isPlaceholder && <p class="footer__notice">{t.footerIncorporation}</p>}
+			<p class="footer__rights">&copy; {year} Coverly. {t.footerRights}</p>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		padding-block: var(--cv-8) var(--cv-6);
+		background-color: var(--cv-navy);
+		color: var(--cv-text-on-navy);
+	}
+
+	.footer__grid {
+		display: grid;
+		gap: var(--cv-7);
+	}
+
+	@media (width >= 48rem) {
+		.footer__grid {
+			grid-template-columns: 1.4fr 1fr 1fr 1fr;
+			gap: var(--cv-5);
+		}
+	}
+
+	.footer__brand {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--cv-4);
+		max-width: 22rem;
+	}
+
+	.footer__tagline {
+		color: var(--cv-text-on-navy-muted);
+		font-size: var(--cv-text-sm);
+		line-height: var(--cv-leading);
+	}
+
+	.footer__cta {
+		min-height: 2.5rem;
+		padding: var(--cv-2) var(--cv-5);
+		font-size: var(--cv-text-sm);
+	}
+
+	.footer__title {
+		margin-bottom: var(--cv-3);
+		color: var(--cv-text-on-navy);
+		font-size: var(--cv-text-sm);
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.footer__col ul {
+		display: flex;
+		flex-direction: column;
+		gap: var(--cv-2);
+	}
+
+	.footer__col a {
+		color: var(--cv-text-on-navy-muted);
+		font-size: var(--cv-text-sm);
+		text-decoration: none;
+	}
+
+	.footer__col a:hover {
+		color: var(--cv-text-on-navy);
+		text-decoration: underline;
+	}
+
+	/* The switcher is a shared component: on the navy band its palette has to flip. */
+	.site-footer :global(.langs__link) {
+		color: var(--cv-text-on-navy-muted);
+	}
+
+	.site-footer :global(.langs__link:hover),
+	.site-footer :global(.langs__link.is-current) {
+		color: var(--cv-text-on-navy);
+	}
+
+	.footer__rule {
+		height: 1px;
+		margin-block: var(--cv-6) var(--cv-5);
+		border: 0;
+		background-color: rgb(255 255 255 / 18%);
+	}
+
+	.footer__legal > * + * {
+		margin-top: var(--cv-3);
+	}
+
+	.footer__disclaimer {
+		max-width: 52rem;
+		color: var(--cv-text-on-navy);
+		font-size: var(--cv-text-sm);
+		font-weight: 500;
+	}
+
+	.footer__company,
+	.footer__notice,
+	.footer__rights {
+		color: var(--cv-text-on-navy-muted);
+		font-size: var(--cv-text-xs);
+	}
+
+	.footer__notice {
+		font-style: italic;
+	}
+</style>

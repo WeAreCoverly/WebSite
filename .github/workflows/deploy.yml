@@ -1,0 +1,68 @@
+name: Deploy to GitHub Pages
+
+# Publishes www.wearecoverly.com. See docs/11-deployment.md for the DNS records and the one time
+# repository setup (Settings > Pages > Source: GitHub Actions).
+#
+# The custom domain lives in public/CNAME, which is copied into the artifact on every build. If it
+# were only set in the repository settings, a deploy would keep clearing it.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time, and never cancel one in flight: a half published site is worse than a late one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check and build
+        run: npm run build
+
+      - name: Verify the artifact
+        # Cheap guards against the three failures that are invisible until the site is live:
+        # a missing custom domain, a missing .nojekyll (which would drop the _astro folder and
+        # leave the site unstyled), and a missing 404 page.
+        run: |
+          test -f dist/CNAME || { echo "dist/CNAME missing, the custom domain would be cleared"; exit 1; }
+          test -f dist/.nojekyll || { echo "dist/.nojekyll missing, Jekyll would drop _astro/"; exit 1; }
+          test -f dist/404.html || { echo "dist/404.html missing"; exit 1; }
+          test -f dist/sitemap.xml || { echo "dist/sitemap.xml missing"; exit 1; }
+          test -f dist/robots.txt || { echo "dist/robots.txt missing"; exit 1; }
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

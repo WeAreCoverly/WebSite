@@ -1,0 +1,70 @@
+---
+/**
+ * Coverly horizontal lockup: shield plus wordmark.
+ *
+ * Same artwork as the application mark (WebApp/src/frontend/public/coverly-logo.svg), redrawn
+ * inline so it inherits the current colour and works in light mode, dark mode and on the navy
+ * footer without shipping three files.
+ *
+ * The wordmark is live text in Inter, which the page already loads and self hosts. The check
+ * inside the shield is painted with the surface colour behind the mark, so it stays visible
+ * whichever way the palette flips.
+ */
+interface Props {
+	/** 'auto' follows the colour scheme, 'on-navy' is the white version for dark bands. */
+	variant?: 'auto' | 'on-navy';
+	/** Rendered height. The width follows the aspect ratio of the artwork. */
+	height?: string;
+	class?: string;
+}
+
+const { variant = 'auto', height = '2rem', class: className } = Astro.props;
+
+const shieldFill = variant === 'on-navy' ? '#ffffff' : 'currentColor';
+const checkFill = variant === 'on-navy' ? 'var(--cv-navy)' : 'var(--cv-surface)';
+---
+
+<svg
+	class:list={['logo', className]}
+	style={`height:${height}`}
+	viewBox="15 0 320 100"
+	role="img"
+	aria-label="Coverly"
+	focusable="false"
+>
+	<g transform="translate(10, 5)">
+		<path
+			d="M50 5 L85 18 L85 48 C85 70 68 85 50 90 C32 85 15 70 15 48 L15 18 Z"
+			fill={shieldFill}
+		></path>
+		<path
+			d="M38 47 L46 55 L62 38"
+			fill="none"
+			stroke={checkFill}
+			stroke-width="5"
+			stroke-linecap="round"
+			stroke-linejoin="round"></path>
+	</g>
+	<text
+		x="120"
+		y="75"
+		font-family="Inter, 'Segoe UI', system-ui, Arial, sans-serif"
+		font-size="52"
+		font-weight="600"
+		letter-spacing="-1"
+		fill={shieldFill}>Coverly</text
+	>
+</svg>
+
+<style>
+	.logo {
+		width: auto;
+		color: var(--cv-navy);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.logo {
+			color: var(--cv-text);
+		}
+	}
+</style>

@@ -1,0 +1,288 @@
+---
+/**
+ * Pricing page. Three plans, all published: nothing is hidden behind a request for contact,
+ * which would need a form the site does not have.
+ *
+ * The figures come from src/data/site.ts through the copy files, so the page, the structured
+ * data and the home page teaser can never disagree.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { content } from '../copy';
+import { APP_URL, PRICING } from '../data/site';
+import { localizedPath } from '../i18n/config';
+import type { Lang } from '../i18n/config';
+import { ui } from '../i18n/ui';
+import {
+	breadcrumbSchema,
+	faqPageSchema,
+	softwareApplicationSchema,
+	webPageSchema,
+} from '../data/schema';
+import Icon from '../components/Icon.astro';
+import Accordion from '../components/Accordion.astro';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = content(lang);
+const t = ui(lang);
+const p = c.pricing;
+
+const schemas = [
+	webPageSchema(lang, 'pricing', p.meta.heading, p.meta.description),
+	breadcrumbSchema(lang, 'pricing', t.nav.home, t.nav.pricing),
+	softwareApplicationSchema(lang),
+	faqPageSchema(p.faq.items, lang),
+];
+---
+
+<BaseLayout
+	lang={lang}
+	pageKey="pricing"
+	title={p.meta.title}
+	description={p.meta.description}
+	schemas={schemas}
+>
+	<section class="page-hero">
+		<div class="container">
+			<div class="page-hero__text">
+				<h1>{p.meta.heading}</h1>
+				{p.meta.intro && <p class="lead">{p.meta.intro}</p>}
+			</div>
+		</div>
+	</section>
+
+	<section class="section plans-section">
+		<div class="container">
+			<ul class="grid grid-3 plans">
+				{
+					p.plans.map((plan) => (
+						<li class:list={['card', 'plan', plan.highlighted && 'plan--featured']}>
+							<h2 class="plan__name">{plan.name}</h2>
+							<p class="plan__audience muted">{plan.audience}</p>
+
+							<p class="plan__figure">
+								<span class="plan__currency">{PRICING.currency}</span>
+								<span class="plan__amount tabular">{plan.price}</span>
+								<span class="plan__period">{plan.period}</span>
+							</p>
+							{plan.priceNote && <p class="plan__note small muted">{plan.priceNote}</p>}
+
+							<p class="plan__description">{plan.description}</p>
+
+							<ul class="list-check plan__features">
+								{plan.features.map((f) => (
+									<li>{f}</li>
+								))}
+							</ul>
+
+							<a
+								class:list={['btn', plan.highlighted ? 'btn--primary' : 'btn--ghost', 'plan__cta']}
+								href={APP_URL}
+								rel="noopener"
+							>
+								{plan.cta}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------- Included */}
+	<section class="section section--alt">
+		<div class="container">
+			<div class="section-head">
+				<h2>{p.included.title}</h2>
+				<p class="lead">{p.included.lead}</p>
+			</div>
+			<ul class="grid grid-3 included">
+				{
+					p.included.items.map((item) => (
+						<li class="included__item">
+							<Icon name="check" class="included__icon" />
+							<span>{item}</span>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	{/* ---------------------------------------------------------------- Notes */}
+	<section class="section">
+		<div class="container container-narrow">
+			<h2>{p.notes.title}</h2>
+			<ul class="notes">
+				{p.notes.items.map((item) => <li>{item}</li>)}
+			</ul>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------------ FAQ */}
+	<section class="section section--alt">
+		<div class="container container-narrow">
+			<div class="section-head">
+				<h2>{p.faq.title}</h2>
+			</div>
+			<Accordion items={p.faq.items} />
+			<p class="more">
+				<a href={localizedPath(lang, 'faq')}>{c.home.faq.cta}</a>
+			</p>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------ Final CTA */}
+	<section class="section">
+		<div class="container container-narrow text-center">
+			<h2>{p.finalCta.title}</h2>
+			<p class="lead">{p.finalCta.lead}</p>
+			<div class="btn-row final-row">
+				<a class="btn btn--primary" href={APP_URL} rel="noopener">{p.finalCta.primary}</a>
+				<a class="btn btn--ghost" href={localizedPath(lang, 'brokers')}>{t.nav.brokers}</a>
+			</div>
+			<p class="small muted final-note">{t.footerDisclaimer}</p>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.page-hero {
+		padding-block: var(--cv-8) var(--cv-6);
+		background-color: var(--cv-bg);
+	}
+
+	.page-hero__text {
+		max-width: 46rem;
+	}
+
+	.page-hero .lead {
+		margin-top: var(--cv-4);
+	}
+
+	.plans-section {
+		padding-top: var(--cv-2);
+	}
+
+	.plan {
+		display: flex;
+		flex-direction: column;
+		position: relative;
+	}
+
+	.plan--featured {
+		border-color: var(--cv-navy);
+		box-shadow: var(--cv-shadow-lg);
+	}
+
+	.plan__name {
+		font-size: var(--cv-text-xl);
+		font-weight: 700;
+	}
+
+	.plan__audience {
+		margin-top: var(--cv-1);
+		font-size: var(--cv-text-sm);
+	}
+
+	.plan__figure {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: var(--cv-2);
+		margin-top: var(--cv-5);
+	}
+
+	.plan__currency {
+		color: var(--cv-text-muted);
+		font-size: var(--cv-text-lg);
+		font-weight: 600;
+	}
+
+	.plan__amount {
+		font-size: var(--cv-text-4xl);
+		font-weight: 800;
+		line-height: 1;
+	}
+
+	.plan__period {
+		color: var(--cv-text-muted);
+		font-size: var(--cv-text-sm);
+	}
+
+	.plan__note {
+		margin-top: var(--cv-2);
+	}
+
+	.plan__description {
+		margin-top: var(--cv-4);
+		padding-top: var(--cv-4);
+		border-top: 1px solid var(--cv-border);
+		color: var(--cv-text-muted);
+		font-size: var(--cv-text-sm);
+	}
+
+	.plan__features {
+		margin-top: var(--cv-4);
+		margin-bottom: var(--cv-6);
+		font-size: var(--cv-text-sm);
+	}
+
+	/* auto pushes the button to the bottom, so three cards of different length line their
+	   calls to action up on the same row. */
+	.plan__cta {
+		margin-top: auto;
+	}
+
+
+	.included__item {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--cv-3);
+	}
+
+	.included__icon {
+		flex: 0 0 auto;
+		width: 1.25rem;
+		height: 1.25rem;
+		margin-top: 0.15em;
+		color: var(--cv-success);
+	}
+
+	.notes {
+		margin-top: var(--cv-5);
+		padding-left: var(--cv-5);
+		list-style: disc;
+		color: var(--cv-text-muted);
+	}
+
+	.notes li + li {
+		margin-top: var(--cv-2);
+	}
+
+	.more {
+		margin-top: var(--cv-6);
+		font-weight: 600;
+	}
+
+	.more a {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.final-row {
+		justify-content: center;
+		margin-top: var(--cv-6);
+	}
+
+	.final-note {
+		margin-top: var(--cv-6);
+	}
+
+	.page-hero + .plans-section .plans {
+		align-items: stretch;
+	}
+</style>

@@ -1,0 +1,110 @@
+---
+/**
+ * Not found page. GitHub Pages serves /404.html for any unmatched path, whatever the language of
+ * the URL that missed, so this one page has to work for all four. It states the message in each
+ * language and links to each home page.
+ *
+ * It deliberately does not use BaseLayout: that layout builds a canonical and an hreflang set for
+ * a real page, and neither has any meaning here. This page is marked noindex instead.
+ */
+import { LANGUAGES, LANG_NAMES, HTML_LANG, localizedPath, DEFAULT_LANG } from '../i18n/config';
+import { ui } from '../i18n/ui';
+import Logo from '../components/Logo.astro';
+import '../styles/global.css';
+
+const primary = ui(DEFAULT_LANG);
+const others = LANGUAGES.filter((l) => l !== DEFAULT_LANG);
+---
+
+<!doctype html>
+<html lang={HTML_LANG[DEFAULT_LANG]}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, follow" />
+		<title>{primary.notFoundTitle} | Coverly</title>
+		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f9fc" />
+		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+		<link
+			rel="preload"
+			href="/fonts/inter-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin="anonymous"
+		/>
+	</head>
+	<body>
+		<main id="main" class="notfound">
+			<div class="container container-narrow notfound__inner">
+				<a href={localizedPath(DEFAULT_LANG, 'home')} aria-label="Coverly">
+					<Logo height="2.2rem" />
+				</a>
+
+				<p class="notfound__code" aria-hidden="true">404</p>
+				<h1>{primary.notFoundTitle}</h1>
+				<p class="lead">{primary.notFoundBody}</p>
+
+				<p class="notfound__cta">
+					<a class="btn btn--primary" href={localizedPath(DEFAULT_LANG, 'home')}>
+						{primary.notFoundCta}
+					</a>
+				</p>
+
+				<ul class="notfound__langs">
+					{
+						others.map((l) => {
+							const t = ui(l);
+							return (
+								<li lang={l}>
+									<strong>{LANG_NAMES[l]}:</strong> {t.notFoundBody}{' '}
+									<a href={localizedPath(l, 'home')}>{t.notFoundCta}</a>
+								</li>
+							);
+						})
+					}
+				</ul>
+			</div>
+		</main>
+	</body>
+</html>
+
+<style>
+	.notfound {
+		display: flex;
+		align-items: center;
+		min-height: 100vh;
+		padding-block: var(--cv-8);
+		background:
+			radial-gradient(50rem 26rem at 50% -10%, rgb(0 180 216 / 12%), transparent 60%),
+			var(--cv-bg);
+	}
+
+	.notfound__inner > * + * {
+		margin-top: var(--cv-4);
+	}
+
+	.notfound__code {
+		margin-top: var(--cv-7);
+		color: var(--cv-text-muted);
+		font-size: var(--cv-text-3xl);
+		font-weight: 800;
+		letter-spacing: 0.08em;
+	}
+
+	.notfound__cta {
+		margin-top: var(--cv-6);
+	}
+
+	.notfound__langs {
+		display: flex;
+		flex-direction: column;
+		gap: var(--cv-3);
+		margin-top: var(--cv-8);
+		padding-top: var(--cv-5);
+		border-top: 1px solid var(--cv-border);
+		color: var(--cv-text-muted);
+		font-size: var(--cv-text-sm);
+	}
+</style>

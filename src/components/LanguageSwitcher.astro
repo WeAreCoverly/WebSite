@@ -1,0 +1,93 @@
+---
+/**
+ * Language switcher: four plain links to the same page in the other languages.
+ *
+ * Not a dropdown, on purpose. Four real links need no JavaScript, are reachable by keyboard,
+ * are announced correctly by a screen reader, and give crawlers a same-page link to every
+ * translation, which is exactly what the hreflang block declares (docs/07-i18n.md).
+ */
+import { LANGUAGES, LANG_NAMES, LANG_SHORT, localizedPath } from '../i18n/config';
+import type { Lang, PageKey } from '../i18n/config';
+import { ui } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+	pageKey: PageKey;
+	/** 'compact' is the header row, 'stacked' is the footer column. */
+	variant?: 'compact' | 'stacked';
+}
+
+const { lang, pageKey, variant = 'compact' } = Astro.props;
+const t = ui(lang);
+---
+
+<nav class:list={['langs', `langs--${variant}`]} aria-label={t.langLabel}>
+	<ul>
+		{
+			LANGUAGES.map((l) => {
+				const current = l === lang;
+				return (
+					<li>
+						<a
+							href={localizedPath(l, pageKey)}
+							hreflang={l}
+							lang={l}
+							aria-current={current ? 'true' : undefined}
+							class:list={['langs__link', current && 'is-current']}
+						>
+							{variant === 'compact' ? LANG_SHORT[l] : LANG_NAMES[l]}
+							{variant === 'compact' && <span class="visually-hidden">{LANG_NAMES[l]}</span>}
+						</a>
+					</li>
+				);
+			})
+		}
+	</ul>
+</nav>
+
+<style>
+	.langs ul {
+		display: flex;
+		align-items: center;
+		gap: var(--cv-1);
+	}
+
+	.langs--stacked ul {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--cv-2);
+	}
+
+	.langs__link {
+		display: inline-block;
+		padding: var(--cv-2) var(--cv-2);
+		border-radius: var(--cv-radius-input);
+		color: var(--cv-text-muted);
+		font-size: var(--cv-text-sm);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.langs--stacked .langs__link {
+		padding-inline: 0;
+		font-weight: 400;
+	}
+
+	.langs__link:hover {
+		background-color: var(--cv-surface-2);
+		color: var(--cv-text);
+	}
+
+	/* The current language is marked by weight and an underline, never by colour alone. */
+	.langs__link.is-current {
+		color: var(--cv-text);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 4px;
+	}
+
+	.langs--stacked .langs__link:hover {
+		background-color: transparent;
+		text-decoration: underline;
+	}
+</style>

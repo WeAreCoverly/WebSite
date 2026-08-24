@@ -1,0 +1,563 @@
+---
+/**
+ * Home page template. One file, four languages: the copy arrives from src/copy/<lang>.
+ *
+ * Section order follows docs/03-information-architecture.md. The two load bearing sections are
+ * `proof`, which shows an answer citing its source, and `boundaries`, which states in public
+ * what Coverly refuses to do. The second one is not a disclaimer at the bottom of the page, it
+ * is a selling point and it sits in the middle.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { content } from '../copy';
+import { APP_URL, PRICING } from '../data/site';
+import { localizedPath } from '../i18n/config';
+import type { Lang } from '../i18n/config';
+import { ui } from '../i18n/ui';
+import {
+	organizationSchema,
+	webSiteSchema,
+	softwareApplicationSchema,
+	faqPageSchema,
+} from '../data/schema';
+import Icon from '../components/Icon.astro';
+import ChatSample from '../components/ChatSample.astro';
+import Accordion from '../components/Accordion.astro';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = content(lang);
+const t = ui(lang);
+const home = c.home;
+
+const problemIcons = ['document', 'search', 'clock', 'chat'] as const;
+const howIcons = ['upload', 'sparkles', 'chat'] as const;
+const trustIcons = ['people', 'location', 'lock', 'shield'] as const;
+
+const schemas = [
+	organizationSchema(),
+	webSiteSchema(lang),
+	softwareApplicationSchema(lang),
+	faqPageSchema(home.faq.items, lang),
+];
+---
+
+<BaseLayout
+	lang={lang}
+	pageKey="home"
+	title={home.meta.title}
+	description={home.meta.description}
+	schemas={schemas}
+>
+	{/* ---------------------------------------------------------------- Hero */}
+	<section class="hero">
+		<div class="container hero__inner">
+			<div class="hero__text">
+				<span class="eyebrow">{home.hero.eyebrow}</span>
+				<h1>{home.hero.title}</h1>
+				<p class="lead">{home.hero.lead}</p>
+				<div class="btn-row">
+					<a class="btn btn--primary" href={APP_URL} rel="noopener">{home.hero.ctaPrimary}</a>
+					<a class="btn btn--ghost" href={localizedPath(lang, 'brokers')}>
+						{home.hero.ctaSecondary}
+					</a>
+				</div>
+				<ul class="hero__trust">
+					{
+						home.hero.trust.map((item) => (
+							<li>
+								<Icon name="check" class="hero__trust-icon" />
+								{item}
+							</li>
+						))
+					}
+				</ul>
+			</div>
+
+			<div class="hero__figure">
+				<ChatSample
+					question={home.proof.question}
+					answer={home.proof.answer}
+					citations={home.proof.citations}
+					disclaimer={home.proof.disclaimer}
+					note={home.proof.note}
+					label={home.proof.title}
+				/>
+			</div>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------- Problem */}
+	<section class="section section--alt">
+		<div class="container">
+			<div class="section-head">
+				<span class="eyebrow">{home.problem.eyebrow}</span>
+				<h2>{home.problem.title}</h2>
+				<p class="lead">{home.problem.lead}</p>
+			</div>
+			<ul class="grid grid-4">
+				{
+					home.problem.items.map((item, i) => (
+						<li class="card card--flat">
+							<span class="card__icon">
+								<Icon name={problemIcons[i] ?? 'document'} />
+							</span>
+							<h3>{item.title}</h3>
+							<p class="muted">{item.text}</p>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------------ How */}
+	<section class="section" id="how">
+		<div class="container">
+			<div class="section-head">
+				<span class="eyebrow">{home.how.eyebrow}</span>
+				<h2>{home.how.title}</h2>
+				<p class="lead">{home.how.lead}</p>
+			</div>
+			<ol class="grid grid-3 steps">
+				{
+					home.how.steps.map((step, i) => (
+						<li class="card step">
+							<div class="step__head">
+								<span class="step__number" aria-hidden="true">
+									{step.number}
+								</span>
+								<span class="card__icon step__icon">
+									<Icon name={howIcons[i] ?? 'upload'} />
+								</span>
+							</div>
+							<h3>{step.title}</h3>
+							<p class="muted">{step.text}</p>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</section>
+
+	{/* ---------------------------------------------------------------- Proof */}
+	<section class="section section--navy">
+		<div class="container proof">
+			<div class="proof__text">
+				<span class="eyebrow">{home.proof.eyebrow}</span>
+				<h2>{home.proof.title}</h2>
+				<p class="lead">{home.proof.lead}</p>
+				<div class="chip-list proof__questions">
+					{home.questions.items.slice(0, 4).map((q) => <span class="chip chip--dark">{q}</span>)}
+				</div>
+			</div>
+			<div class="proof__figure">
+				<ChatSample
+					question={home.proof.question}
+					answer={home.proof.answer}
+					citations={home.proof.citations}
+					disclaimer={home.proof.disclaimer}
+					note={home.proof.note}
+					label={home.proof.title}
+				/>
+			</div>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------ Questions */}
+	<section class="section">
+		<div class="container">
+			<div class="section-head">
+				<h2>{home.questions.title}</h2>
+				<p class="lead">{home.questions.lead}</p>
+			</div>
+			<ul class="chip-list questions">
+				{home.questions.items.map((q) => <li class="chip questions__item">{q}</li>)}
+			</ul>
+
+			<div class="categories">
+				<h3>{home.categories.title}</h3>
+				<p class="muted">{home.categories.lead}</p>
+				<ul class="chip-list categories__list">
+					{
+						home.categories.items.map((tag) => (
+							<li class="chip chip--tag">
+								<Icon name="tag" class="chip__icon" />
+								{tag}
+							</li>
+						))
+					}
+				</ul>
+				<p class="small muted">{home.categories.note}</p>
+			</div>
+		</div>
+	</section>
+
+	{/* ----------------------------------------------------------- Boundaries */}
+	<section class="section section--alt">
+		<div class="container">
+			<div class="section-head">
+				<span class="eyebrow">{home.boundaries.eyebrow}</span>
+				<h2>{home.boundaries.title}</h2>
+				<p class="lead">{home.boundaries.lead}</p>
+			</div>
+			<div class="grid grid-2">
+				<div class="card">
+					<h3>{home.boundaries.doesTitle}</h3>
+					<ul class="list-check boundaries__list">
+						{home.boundaries.does.map((item) => <li>{item}</li>)}
+					</ul>
+				</div>
+				<div class="card">
+					<h3>{home.boundaries.doesNotTitle}</h3>
+					<ul class="list-cross boundaries__list">
+						{home.boundaries.doesNot.map((item) => <li>{item}</li>)}
+					</ul>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{/* ---------------------------------------------------------------- Trust */}
+	<section class="section">
+		<div class="container">
+			<div class="section-head">
+				<span class="eyebrow">{home.trust.eyebrow}</span>
+				<h2>{home.trust.title}</h2>
+				<p class="lead">{home.trust.lead}</p>
+			</div>
+			<ul class="grid grid-2">
+				{
+					home.trust.items.map((item, i) => (
+						<li class="card card--flat">
+							<span class="card__icon">
+								<Icon name={trustIcons[i] ?? 'shield'} />
+							</span>
+							<h3>{item.title}</h3>
+							<p class="muted">{item.text}</p>
+						</li>
+					))
+				}
+			</ul>
+			<p class="trust__link">
+				<a href={localizedPath(lang, 'security')}>{home.trust.cta}</a>
+			</p>
+		</div>
+	</section>
+
+	{/* ----------------------------------------------------------- For brokers */}
+	<section class="section section--navy">
+		<div class="container brokers">
+			<div>
+				<span class="eyebrow">{home.forBrokers.eyebrow}</span>
+				<h2>{home.forBrokers.title}</h2>
+				<p class="lead">{home.forBrokers.lead}</p>
+			</div>
+			<div>
+				<ul class="list-check">
+					{home.forBrokers.points.map((p) => <li>{p}</li>)}
+				</ul>
+				<p class="brokers__cta">
+					<a class="btn btn--on-navy" href={localizedPath(lang, 'brokers')}>
+						{home.forBrokers.cta}
+					</a>
+				</p>
+			</div>
+		</div>
+	</section>
+
+	{/* -------------------------------------------------------------- Pricing */}
+	<section class="section">
+		<div class="container">
+			<div class="section-head">
+				<span class="eyebrow">{home.pricing.eyebrow}</span>
+				<h2>{home.pricing.title}</h2>
+				<p class="lead">{home.pricing.lead}</p>
+			</div>
+			<ul class="grid grid-3">
+				{
+					c.pricing.plans.map((plan) => (
+						<li class="card price-card">
+							<h3>{plan.name}</h3>
+							<p class="price-card__figure">
+								<span class="price-card__currency">{PRICING.currency}</span>
+								<span class="price-card__amount tabular">{plan.price}</span>
+								<span class="price-card__period">{plan.period}</span>
+							</p>
+							<p class="muted">{plan.audience}</p>
+						</li>
+					))
+				}
+			</ul>
+			<p class="trust__link">
+				<a href={localizedPath(lang, 'pricing')}>{home.pricing.cta}</a>
+			</p>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------------ FAQ */}
+	<section class="section section--alt">
+		<div class="container container-narrow">
+			<div class="section-head">
+				<h2>{home.faq.title}</h2>
+				<p class="lead">{home.faq.lead}</p>
+			</div>
+			<Accordion items={home.faq.items} />
+			<p class="trust__link">
+				<a href={localizedPath(lang, 'faq')}>{home.faq.cta}</a>
+			</p>
+		</div>
+	</section>
+
+	{/* ------------------------------------------------------------ Final CTA */}
+	<section class="section final-cta">
+		<div class="container container-narrow text-center">
+			<h2>{home.finalCta.title}</h2>
+			<p class="lead">{home.finalCta.lead}</p>
+			<div class="btn-row final-cta__row">
+				<a class="btn btn--primary" href={APP_URL} rel="noopener">{home.finalCta.primary}</a>
+				<a class="btn btn--ghost" href={localizedPath(lang, 'pricing')}>
+					{home.finalCta.secondary}
+				</a>
+			</div>
+			<p class="small muted final-cta__note">{t.footerDisclaimer}</p>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	/* --- Hero -------------------------------------------------------------- */
+
+	.hero {
+		padding-block: var(--cv-8) var(--cv-9);
+		background:
+			radial-gradient(60rem 30rem at 85% -10%, rgb(0 180 216 / 12%), transparent 60%),
+			var(--cv-bg);
+	}
+
+	.hero__inner {
+		display: grid;
+		gap: var(--cv-8);
+		align-items: center;
+	}
+
+	.hero__text > * + * {
+		margin-top: var(--cv-4);
+	}
+
+	.hero__text .btn-row {
+		margin-top: var(--cv-6);
+	}
+
+	.hero__trust {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--cv-2) var(--cv-5);
+		margin-top: var(--cv-6);
+		font-size: var(--cv-text-sm);
+		color: var(--cv-text-muted);
+	}
+
+	.hero__trust li {
+		display: flex;
+		align-items: center;
+		gap: var(--cv-2);
+	}
+
+	.hero__trust-icon {
+		width: 1rem;
+		height: 1rem;
+		color: var(--cv-success);
+	}
+
+	/* The hero figure repeats the proof card. On small screens one copy is enough, so the hero
+	   drops it and the dedicated proof section carries it. */
+	.hero__figure {
+		display: none;
+	}
+
+	@media (width >= 62rem) {
+		.hero__inner {
+			grid-template-columns: 1.05fr 0.95fr;
+		}
+
+		.hero__figure {
+			display: block;
+		}
+	}
+
+	/* --- Steps ------------------------------------------------------------- */
+
+	.step__head {
+		display: flex;
+		align-items: center;
+		gap: var(--cv-3);
+		margin-bottom: var(--cv-4);
+	}
+
+	.step__icon {
+		margin-bottom: 0;
+	}
+
+	.step__number {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: var(--cv-radius-pill);
+		background-color: var(--cv-marker-bg);
+		color: var(--cv-marker-fg);
+		font-size: var(--cv-text-sm);
+		font-weight: 700;
+	}
+
+	/* --- Proof ------------------------------------------------------------- */
+
+	.proof {
+		display: grid;
+		gap: var(--cv-7);
+		align-items: center;
+	}
+
+	.proof__text > * + * {
+		margin-top: var(--cv-4);
+	}
+
+	.proof__questions {
+		margin-top: var(--cv-6);
+	}
+
+	.chip--dark {
+		border-color: rgb(255 255 255 / 22%);
+		background-color: rgb(255 255 255 / 8%);
+		color: var(--cv-text-on-navy);
+	}
+
+	/* On wide screens the hero already carries the proof card, so this section keeps the argument
+	   and drops the duplicate figure. Below that breakpoint the hero hides it and this is where
+	   the card appears. */
+	@media (width >= 62rem) {
+		.proof {
+			max-width: 46rem;
+		}
+
+		.proof__figure {
+			display: none;
+		}
+	}
+
+	/* --- Questions and categories ------------------------------------------ */
+
+	.questions__item {
+		font-size: var(--cv-text-base);
+	}
+
+	.categories {
+		margin-top: var(--cv-8);
+		padding-top: var(--cv-7);
+		border-top: 1px solid var(--cv-border);
+	}
+
+	.categories > * + * {
+		margin-top: var(--cv-3);
+	}
+
+	.categories__list {
+		margin-block: var(--cv-4);
+	}
+
+	.chip--tag {
+		background-color: var(--cv-surface-2);
+		font-weight: 500;
+	}
+
+	.chip__icon {
+		width: 0.9rem;
+		height: 0.9rem;
+		color: var(--cv-icon-fg);
+	}
+
+	/* --- Boundaries -------------------------------------------------------- */
+
+	.boundaries__list {
+		margin-top: var(--cv-4);
+	}
+
+	/* --- Trust, pricing, links --------------------------------------------- */
+
+	.trust__link {
+		margin-top: var(--cv-6);
+		font-weight: 600;
+	}
+
+	.trust__link a {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.price-card__figure {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: var(--cv-2);
+		margin-block: var(--cv-3);
+	}
+
+	.price-card__currency {
+		color: var(--cv-text-muted);
+		font-size: var(--cv-text-base);
+		font-weight: 600;
+	}
+
+	.price-card__amount {
+		font-size: var(--cv-text-3xl);
+		font-weight: 800;
+		line-height: 1;
+	}
+
+	.price-card__period {
+		color: var(--cv-text-muted);
+		font-size: var(--cv-text-sm);
+	}
+
+	/* --- Brokers band ------------------------------------------------------- */
+
+	.brokers {
+		display: grid;
+		gap: var(--cv-6);
+	}
+
+	.brokers > div > * + * {
+		margin-top: var(--cv-4);
+	}
+
+	.brokers__cta {
+		margin-top: var(--cv-6);
+	}
+
+	@media (width >= 62rem) {
+		.brokers {
+			grid-template-columns: 1fr 1fr;
+			gap: var(--cv-9);
+			align-items: center;
+		}
+	}
+
+	/* --- Final CTA ---------------------------------------------------------- */
+
+	.final-cta > * > * + * {
+		margin-top: var(--cv-4);
+	}
+
+	.final-cta__row {
+		justify-content: center;
+		margin-top: var(--cv-6);
+	}
+
+	.final-cta__note {
+		margin-top: var(--cv-6);
+	}
+</style>
