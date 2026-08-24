@@ -92,11 +92,11 @@ tracked in two places by accident.
 | 3.2 | `main` pushed, build and deploy workflows green | `DONE` |
 | 3.3 | Pages source switched from the legacy branch build to **GitHub Actions** | `DONE` |
 | 3.4 | Custom domain `www.wearecoverly.com` registered in Settings > Pages | `DONE` |
-| 3.5 | **DNS at GoDaddy**: CNAME `www`, eight A and AAAA on the apex, parking records removed, Domain Forwarding off | `TODO` |
+| 3.5 | **DNS at GoDaddy**, and unpublishing the Website Builder site that was overriding it | `DONE` |
 | 3.6 | Verify the domain for the organisation: TXT `_github-pages-challenge-wearecoverly` | `TODO` |
-| 3.7 | DNS check passed, tick **Enforce HTTPS** (the certificate can take up to 24 hours) | `TODO` |
-| 3.8 | Verify `wearecoverly.com` redirects to `www` | `TODO` |
-| 3.9 | Verify `/sitemap.xml`, `/robots.txt`, `/llms.txt` answer on the live domain | `TODO` |
+| 3.7 | Certificate issued, **Enforce HTTPS** on | `DONE` |
+| 3.8 | `wearecoverly.com` redirects to `www` | `DONE` |
+| 3.9 | All 40 pages, `/sitemap.xml`, `/robots.txt`, `/llms.txt` and the 404 answer on the live domain | `DONE` |
 | 3.10 | Search Console and Bing Webmaster Tools: verify, submit the sitemap, check hreflang | `TODO` |
 | 3.11 | Share the home URL into LinkedIn and WhatsApp, check the preview card | `TODO` |
 
