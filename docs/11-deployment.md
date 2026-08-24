@@ -29,14 +29,24 @@ repository has claimed is exactly the setup a domain takeover exploits.
    `/settings/pages/cname`, because the endpoint does not exist until Pages is enabled.
 2. **Settings > Pages > Build and deployment > Source: GitHub Actions.** Not "Deploy from a branch",
    which is the default and would publish the repository source instead of the built site.
-3. Let the first deploy finish. `public/CNAME` ships in the artifact, so GitHub registers
-   `www.wearecoverly.com` as the custom domain on its own. Check it appears under Settings > Pages.
+3. Let the first deploy finish, then set the custom domain to `www.wearecoverly.com` under
+   Settings > Pages. **The `CNAME` file in the artifact does not register it.** That is legacy
+   branch-build behaviour; with the Actions build type the domain lives in the repository settings,
+   and `public/CNAME` exists so a later deploy does not clear it. Registering the domain here, before
+   DNS points at it, is also what closes the takeover window.
 4. **Only now** create the DNS records below.
 5. Wait for the DNS check to pass, then tick **Enforce HTTPS**. The certificate can take up to 24
    hours to become available, though it is usually minutes.
 
-Between step 1 and step 2 the first workflow run may fail on its last step if Pages is not enabled
-yet. That is harmless: set the source, then re-run the job from the Actions tab.
+Two things to expect on the very first push, neither of which is a failure:
+
+- `actions/configure-pages@v5` enables Pages by itself, but it enables it as the **legacy** build
+  type, which starts a second, competing `pages-build-deployment` run that publishes the repository
+  source through Jekyll instead of the built site. Switching the source to GitHub Actions and
+  re-running the deploy replaces it;
+- until the custom domain is set, the site answers on the project path
+  `wearecoverly.github.io/WebSite/`, where every asset and link is broken. The site is built for a
+  domain root, not a subpath, so that URL is not a useful preview. Use `npm run preview` locally.
 
 Keep `public/CNAME` in the repository. If the domain were only set in the repository settings, a
 deploy would clear it.

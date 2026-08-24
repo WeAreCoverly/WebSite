@@ -89,17 +89,18 @@ tracked in two places by accident.
 | | Step | Status |
 |---|---|---|
 | 3.1 | Repository created under `WeAreCoverly` | `DONE` |
-| 3.2 | Settings > Pages > Source: **GitHub Actions** (not "deploy from a branch"), before the first push | `TODO` |
-| 3.3 | Push `main`, first deploy green, custom domain registered from `public/CNAME` | `TODO` |
-| 3.4 | **Then** DNS at GoDaddy: CNAME `www`, eight A and AAAA on the apex, parking records removed, Domain Forwarding off | `TODO` |
-| 3.5 | Verify the domain for the organisation: TXT `_github-pages-challenge-wearecoverly` | `TODO` |
-| 3.6 | DNS check passed, tick **Enforce HTTPS** (the certificate can take up to 24 hours) | `TODO` |
-| 3.7 | Verify `wearecoverly.com` redirects to `www` | `TODO` |
-| 3.8 | Verify `/sitemap.xml`, `/robots.txt`, `/llms.txt` answer on the live domain | `TODO` |
-| 3.9 | Search Console and Bing Webmaster Tools: verify, submit the sitemap, check hreflang | `TODO` |
-| 3.10 | Share the home URL into LinkedIn and WhatsApp, check the preview card | `TODO` |
+| 3.2 | `main` pushed, build and deploy workflows green | `DONE` |
+| 3.3 | Pages source switched from the legacy branch build to **GitHub Actions** | `DONE` |
+| 3.4 | Custom domain `www.wearecoverly.com` registered in Settings > Pages | `DONE` |
+| 3.5 | **DNS at GoDaddy**: CNAME `www`, eight A and AAAA on the apex, parking records removed, Domain Forwarding off | `TODO` |
+| 3.6 | Verify the domain for the organisation: TXT `_github-pages-challenge-wearecoverly` | `TODO` |
+| 3.7 | DNS check passed, tick **Enforce HTTPS** (the certificate can take up to 24 hours) | `TODO` |
+| 3.8 | Verify `wearecoverly.com` redirects to `www` | `TODO` |
+| 3.9 | Verify `/sitemap.xml`, `/robots.txt`, `/llms.txt` answer on the live domain | `TODO` |
+| 3.10 | Search Console and Bing Webmaster Tools: verify, submit the sitemap, check hreflang | `TODO` |
+| 3.11 | Share the home URL into LinkedIn and WhatsApp, check the preview card | `TODO` |
 
-**The order of 3.3 and 3.4 is not interchangeable.** GitHub is explicit: DNS pointing at Pages for a
+**The order of 3.4 and 3.5 is not interchangeable.** GitHub is explicit: DNS pointing at Pages for a
 domain no repository has claimed is the setup a domain takeover exploits.
 
 Nothing about the application changes: `app` and `appdev` keep pointing at the Azure App Service.
