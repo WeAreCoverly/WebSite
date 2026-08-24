@@ -62,6 +62,11 @@ const { question, answer, citations, disclaimer, note, label } = Astro.props;
 		margin: 0;
 	}
 
+	/* The card carries its own text colour. It has to: this component is rendered inside
+	   .section--navy on narrow screens, and that band sets color: white on everything below it.
+	   A card that paints a light background and inherits its text colour ends up white on white,
+	   invisible in light mode and accidentally fine in dark mode, which is exactly how it reaches
+	   production unnoticed. */
 	.chat__window {
 		display: flex;
 		flex-direction: column;
@@ -70,6 +75,7 @@ const { question, answer, citations, disclaimer, note, label } = Astro.props;
 		border: 1px solid var(--cv-border);
 		border-radius: var(--cv-radius-card);
 		background-color: var(--cv-surface);
+		color: var(--cv-text);
 		box-shadow: var(--cv-shadow-lg);
 	}
 
@@ -164,6 +170,12 @@ const { question, answer, citations, disclaimer, note, label } = Astro.props;
 		color: var(--cv-text-muted);
 		font-size: var(--cv-text-xs);
 		line-height: 1.5;
+	}
+
+	/* The caption sits outside the card, on the section background, so unlike the card it does
+	   have to follow the band it is placed on. */
+	:global(.section--navy) .chat__note {
+		color: var(--cv-text-on-navy-muted);
 	}
 
 	@media (prefers-color-scheme: dark) {

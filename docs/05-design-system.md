@@ -41,6 +41,20 @@ produces navy on navy in dark mode. Two real cases, both caught in review:
 **Rule: a filled shape carrying a glyph takes both halves from the same pair.** If a new one is
 needed, add a pair to `tokens.css` rather than combining two existing tokens.
 
+### The same mistake, one level up: a card on a coloured band
+
+`.section--navy` sets `color: white` on everything inside it. A component that paints its own light
+background and does **not** set its own `color` inherits that white and ends up white on white.
+
+This shipped once, in `ChatSample.astro`. It was invisible in two ways at once: the component only
+renders inside the navy band below 62rem, so no desktop screenshot showed it, and in dark mode the
+card surface is dark, so white text on it looked correct. It was only wrong in light mode, on a
+phone.
+
+**Rule: any component that sets `background-color` also sets `color`.** Never inherit a text colour
+across a background change. Elements that sit *outside* the card, on the band itself, do the
+opposite and follow the band: see the `:global(.section--navy) .chat__note` rule.
+
 ### Contrast, measured
 
 These are the ratios that decided the palette. Recheck them if a value changes.
