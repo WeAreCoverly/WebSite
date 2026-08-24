@@ -22,14 +22,21 @@ to `www` once both are configured. That is all it does, and the site is designed
 the domain in GitHub *before* pointing DNS at it. DNS that points at GitHub Pages for a domain no
 repository has claimed is exactly the setup a domain takeover exploits.
 
-1. Create the repository under the `WeAreCoverly` organisation, push this project to `main`.
-2. **Settings > Pages > Build and deployment > Source: GitHub Actions.** Not "Deploy from a branch".
-   Do this before the first push, or the deploy job fails on its last step.
+1. Create the repository under the `WeAreCoverly` organisation and **push this project to `main`**.
+   This has to come first. On an empty repository the Pages settings are inert: the page says
+   "GitHub Pages is currently disabled. You must first add content to your repository", the source
+   cannot be switched, and saving a custom domain answers **404** on
+   `/settings/pages/cname`, because the endpoint does not exist until Pages is enabled.
+2. **Settings > Pages > Build and deployment > Source: GitHub Actions.** Not "Deploy from a branch",
+   which is the default and would publish the repository source instead of the built site.
 3. Let the first deploy finish. `public/CNAME` ships in the artifact, so GitHub registers
    `www.wearecoverly.com` as the custom domain on its own. Check it appears under Settings > Pages.
 4. **Only now** create the DNS records below.
 5. Wait for the DNS check to pass, then tick **Enforce HTTPS**. The certificate can take up to 24
    hours to become available, though it is usually minutes.
+
+Between step 1 and step 2 the first workflow run may fail on its last step if Pages is not enabled
+yet. That is harmless: set the source, then re-run the job from the Actions tab.
 
 Keep `public/CNAME` in the repository. If the domain were only set in the repository settings, a
 deploy would clear it.
@@ -70,8 +77,27 @@ The CNAME target is the **organisation** Pages host, without the repository name
 - the parked A records on `@`, which currently point at GoDaddy parking;
 - the default `www` CNAME pointing at `@`.
 
+Both have to be **edited or deleted**, not worked around. GoDaddy refuses a second CNAME with the
+same name, so adding `www` while the default `www` still points at `@` silently does nothing: the
+zone keeps the old record and the site never resolves.
+
 If GoDaddy **Domain Forwarding** is enabled on this domain, turn it off first: it re-creates the
 parking records and silently overrides the apex.
+
+### Check what the zone actually contains
+
+Public resolvers cache, so they can show the old answer for up to an hour after a change and the new
+one before it is really live. Ask GoDaddy's own nameservers instead, which is the authoritative
+answer with no cache in the way:
+
+```bash
+nslookup -type=CNAME www.wearecoverly.com ns67.domaincontrol.com
+nslookup -type=A wearecoverly.com ns67.domaincontrol.com
+nslookup -type=AAAA wearecoverly.com ns67.domaincontrol.com
+```
+
+`www` must answer `wearecoverly.github.io`, and the apex must answer the four `185.199.10x.153`
+addresses. Anything else means the records were not saved, whatever the control panel shows.
 
 ### Never touch
 
