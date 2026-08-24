@@ -91,8 +91,44 @@ Both have to be **edited or deleted**, not worked around. GoDaddy refuses a seco
 same name, so adding `www` while the default `www` still points at `@` silently does nothing: the
 zone keeps the old record and the site never resolves.
 
-If GoDaddy **Domain Forwarding** is enabled on this domain, turn it off first: it re-creates the
-parking records and silently overrides the apex.
+### Disconnect the GoDaddy site products first
+
+This one costs an afternoon if it is missed. A **Website Builder** site (Websites + Marketing) or a
+**Domain Forwarding** rule lives *outside* the DNS records table, and either one overrides `@` and
+`www` at publish time whatever the table says. The records look correct in the control panel, the
+zone serial increments when you edit them, and the authoritative nameservers keep answering with
+GoDaddy's addresses.
+
+The visible symptom is a GoDaddy holding page on the domain, "Coming soon" or similar, with a
+GoDaddy promotional banner across the top.
+
+Deleting the `A @ WebsiteBuilder Site` row from the records table does **not** fix it: the product
+re-asserts the connection. The site itself has to be unpublished, deleted, or pointed at a different
+domain, from **My Products > Websites + Marketing**.
+
+The signature is unmistakable once you know it. Ask the domain who is answering:
+
+```bash
+curl -sI http://www.wearecoverly.com/
+```
+
+```
+HTTP/1.1 301 Moved Permanently
+location: http://wearecoverly.com/
+server: DPS/2.0.0+sha-...        <- GoDaddy Domain Parking Service
+x-siteid: eu-central-1
+```
+
+`server: DPS` is GoDaddy. GitHub Pages answers with `server: GitHub.com`. That one header settles
+whether the problem is DNS or a GoDaddy product holding the name.
+
+Once the site is disconnected, re-check the `www` CNAME: while GoDaddy held the name it may not have
+published your edit, so it can need saving a second time.
+
+A related symptom, worth recognising: forwarding only holds IPv4. If the AAAA records are already
+correct the domain answers from GitHub over IPv6 and from GoDaddy over IPv4 at the same time, which
+is enough for GitHub to validate the domain and issue the certificate while the site still does not
+load for most people.
 
 ### Check what the zone actually contains
 
