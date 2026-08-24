@@ -18,34 +18,80 @@ to `www` once both are configured. That is all it does, and the site is designed
 
 ## Repository setup, once
 
+**Order matters, and it is the opposite of the intuitive one.** GitHub is explicit about it: claim
+the domain in GitHub *before* pointing DNS at it. DNS that points at GitHub Pages for a domain no
+repository has claimed is exactly the setup a domain takeover exploits.
+
 1. Create the repository under the `WeAreCoverly` organisation, push this project to `main`.
 2. **Settings > Pages > Build and deployment > Source: GitHub Actions.** Not "Deploy from a branch".
-3. **Settings > Pages > Custom domain:** `www.wearecoverly.com`. Wait for the DNS check.
-4. Tick **Enforce HTTPS** once the certificate is issued (usually a few minutes, sometimes an hour).
+   Do this before the first push, or the deploy job fails on its last step.
+3. Let the first deploy finish. `public/CNAME` ships in the artifact, so GitHub registers
+   `www.wearecoverly.com` as the custom domain on its own. Check it appears under Settings > Pages.
+4. **Only now** create the DNS records below.
+5. Wait for the DNS check to pass, then tick **Enforce HTTPS**. The certificate can take up to 24
+   hours to become available, though it is usually minutes.
 
-`public/CNAME` already contains the domain and is copied into every build. Keep it: if the domain
-were only set in the repository settings, a deploy would clear it.
+Keep `public/CNAME` in the repository. If the domain were only set in the repository settings, a
+deploy would clear it.
+
+### Verify the domain for the organisation
+
+Recommended, not required, and worth the five minutes: it stops anyone else from claiming a
+`wearecoverly.com` subdomain on GitHub Pages if this repository is ever deleted, made private, or
+unlinked.
+
+**Organisation settings > Pages > Add a domain.** GitHub issues a token; add it as a TXT record named
+`_github-pages-challenge-wearecoverly`, then confirm.
 
 ## DNS, at GoDaddy
 
-The zone already carries `app` and `appdev` pointing at the Azure App Service. These records are new
-and independent; nothing about the application changes.
+The zone is on GoDaddy nameservers (`ns67`/`ns68.domaincontrol.com`) and already carries the
+application and the Microsoft 365 mail setup. The records below are additions and replacements for
+the web root only; nothing about the application or email changes.
 
-| Record | Name | Value |
-|---|---|---|
-| CNAME | `www` | `wearecoverly.github.io` |
-| A | `@` | `185.199.108.153` |
-| A | `@` | `185.199.109.153` |
-| A | `@` | `185.199.110.153` |
-| A | `@` | `185.199.111.153` |
-| AAAA | `@` | `2606:50c0:8000::153` |
-| AAAA | `@` | `2606:50c0:8001::153` |
-| AAAA | `@` | `2606:50c0:8002::153` |
-| AAAA | `@` | `2606:50c0:8003::153` |
+### Add
 
-The apex records make `wearecoverly.com` redirect to `www.wearecoverly.com`, handled by GitHub. Check
-the current GitHub Pages IP addresses in their documentation before entering them: they change rarely
-but they do change.
+| Type | Name | Value | TTL |
+|---|---|---|---|
+| CNAME | `www` | `wearecoverly.github.io` | 600 |
+| A | `@` | `185.199.108.153` | 600 |
+| A | `@` | `185.199.109.153` | 600 |
+| A | `@` | `185.199.110.153` | 600 |
+| A | `@` | `185.199.111.153` | 600 |
+| AAAA | `@` | `2606:50c0:8000::153` | 600 |
+| AAAA | `@` | `2606:50c0:8001::153` | 600 |
+| AAAA | `@` | `2606:50c0:8002::153` | 600 |
+| TXT | `_github-pages-challenge-wearecoverly` | token from GitHub | 600 |
+
+The CNAME target is the **organisation** Pages host, without the repository name.
+
+### Remove or replace
+
+- the parked A records on `@`, which currently point at GoDaddy parking;
+- the default `www` CNAME pointing at `@`.
+
+If GoDaddy **Domain Forwarding** is enabled on this domain, turn it off first: it re-creates the
+parking records and silently overrides the apex.
+
+### Never touch
+
+`MX`, `SPF`, `DMARC`, `autodiscover` and the Microsoft verification TXT: the domain runs Microsoft
+365 email. The `app` and `appdev` CNAMEs belong to the Azure App Service.
+
+### Caveats
+
+- GoDaddy does not support `ALIAS`/`ANAME` records, which is why the apex uses eight A and AAAA
+  records rather than one alias to `wearecoverly.github.io`.
+- Do not add a wildcard record (`*.wearecoverly.com`). GitHub warns that it is an immediate domain
+  takeover risk even on a verified domain.
+- No `CAA` records exist on the zone today. If any are added later they must allow `letsencrypt.org`,
+  otherwise the managed certificate cannot be issued.
+- Re-check the GitHub Pages IP addresses in their documentation before entering them. They change
+  rarely, but they do change, and a stale set fails silently as a domain that simply does not answer.
+
+The apex records exist so `wearecoverly.com` redirects to `www.wearecoverly.com`. GitHub creates that
+redirect itself once both are configured. Do not use GoDaddy Forwarding for it: forwarding breaks the
+certificate on the apex.
 
 ## The workflows
 
@@ -82,7 +128,8 @@ Technical:
 - [ ] `npm run preview` and walk all ten pages in all four languages.
 - [ ] Both colour schemes, 375px and 1400px, keyboard pass on the home page.
 - [ ] Open Graph images current (`npm run og` after any headline change).
-- [ ] DNS records in place, DNS check passed, Enforce HTTPS ticked.
+- [ ] Custom domain registered in GitHub **first**, then DNS records in place, DNS check passed,
+      domain verified for the organisation, Enforce HTTPS ticked.
 - [ ] `https://www.wearecoverly.com/sitemap.xml`, `/robots.txt`, `/llms.txt` all answer.
 - [ ] `https://wearecoverly.com` redirects to `www`.
 - [ ] A wrong URL returns the 404 page, not GitHub default.
